@@ -30,7 +30,11 @@ async function handler(req, res) {
   } else {
     const rawUrl = req.url || '';
     const cleanPath = rawUrl.split('?')[0];
-    subpath = cleanPath.replace(/^\/api\/social\/?/, '');
+    if (cleanPath === '/api/health' || cleanPath === '/api/status') {
+      subpath = 'health';
+    } else {
+      subpath = cleanPath.replace(/^\/api\/social\/?/, '');
+    }
   }
 
   subpath = subpath.toLowerCase().replace(/^\/+|\/+$/g, '');

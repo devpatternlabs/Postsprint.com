@@ -104,6 +104,7 @@
     { "source": "/api/cron", "destination": "/api/cron" },
     { "source": "/api/social/(.*)", "destination": "/api/social?subpath=$1" },
     { "source": "/api/social", "destination": "/api/social" },
+    { "source": "/api/health", "destination": "/api/social?subpath=health" },
     { "source": "/api/auth/(.*)", "destination": "/api/auth?subpath=$1" },
     { "source": "/api/auth", "destination": "/api/auth" },
     { "source": "/api/oauth/(.*)", "destination": "/api/oauth?subpath=$1" },

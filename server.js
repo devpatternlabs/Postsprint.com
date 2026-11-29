@@ -227,7 +227,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Unified Social Gateway, Analytics & Shortlinks
-  if (reqPath === '/api/social' || reqPath.startsWith('/api/social/link') || reqPath.startsWith('/api/social/analytics') || reqPath.startsWith('/api/social/music') || reqPath.startsWith('/api/social/health')) {
+  if (reqPath === '/api/social' || reqPath === '/api/health' || reqPath.startsWith('/api/social/link') || reqPath.startsWith('/api/social/analytics') || reqPath.startsWith('/api/social/music') || reqPath.startsWith('/api/social/health')) {
     adaptVercelHandler(socialHandler)(req, res);
     return;
   }

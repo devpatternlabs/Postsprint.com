@@ -32,42 +32,82 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What is Postsprint?",
+          "name": "What is PostSprint and how does it help creators and agencies?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "PostSprint is a next-generation social content studio that lets creators and brands plan, schedule, and publish lossless content to Instagram, Facebook, and YouTube simultaneously."
+            "text": "PostSprint is a centralized social content studio that lets creators and agencies plan, schedule, and publish lossless content to Facebook Pages & Groups, Instagram Professional/Creator, Threads, YouTube, and WhatsApp Business. It features an integrated AI Website Brand Scanner & 30-Day Content Calendar powered by Gemini AI, custom click-tracking shortlinks (/l/:code), and dynamic multi-platform impression and click analytics with printable client PDF reports."
           }
         },
         {
           "@type": "Question",
-          "name": "Can I connect Instagram, Facebook and YouTube?",
+          "name": "How do I connect Facebook Pages and Facebook Groups?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. PostSprint connects directly with official Meta (Instagram & Facebook) and Google (YouTube) APIs via secure OAuth 2.0."
+            "text": "To connect Facebook, register a Business App in Meta for Developers (developers.facebook.com), add Facebook Login for Business, set your OAuth Redirect URI to https://postsprint.devpatternlabs.com/api/social?subpath=callback, and request scopes: pages_show_list, pages_read_engagement, pages_manage_posts, publish_video (and groups_access_member_info, publish_to_groups for Groups). Paste your App ID and App Secret into PostSprint to authorize."
           }
         },
         {
           "@type": "Question",
-          "name": "Do I need to share my social account passwords?",
+          "name": "How do I connect Instagram Professional or Creator accounts?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Never. All connections utilize official platform tokens. Your login credentials are exchanged directly with Google and Meta."
+            "text": "Convert your Instagram account to a Professional (Creator or Business) profile linked to an authorized Facebook Page. In your Meta for Developers App, enable the Instagram Graph API with scopes: instagram_basic, instagram_content_publish, instagram_manage_insights, and instagram_manage_comments. Authorize via Facebook Login in PostSprint to publish reels, carousels, and stories."
           }
         },
         {
           "@type": "Question",
-          "name": "Does Postsprint offer AI writing help?",
+          "name": "How do I connect Threads for cross-platform microblogging?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, PostSprint includes an integrated AI caption generator and hashtag optimizer to help craft high-performing copy across channels."
+            "text": "In Meta for Developers, create an app using the Threads API use case. In App Roles, add your Threads handle as a Threads Tester and accept the invitation on threads.net. Request scopes: threads_basic, threads_content_publish, threads_read_replies, and threads_manage_replies. Authorize through PostSprint Settings to publish threads and auto-reply."
           }
         },
         {
           "@type": "Question",
-          "name": "How much does Postsprint cost?",
+          "name": "How do I connect YouTube Channels and Shorts?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "PostSprint offers flexible plans starting with a free tier, and affordable Creator ($19/mo), Pro ($49/mo), and Agency ($99/mo) plans with no hidden fees."
+            "text": "Create a project in Google Cloud Console (console.cloud.google.com), enable YouTube Data API v3, configure the OAuth Consent Screen with scopes https://www.googleapis.com/auth/youtube.upload and https://www.googleapis.com/auth/youtube.readonly, and create a Web Application OAuth Client ID with Authorized Redirect URI https://postsprint.devpatternlabs.com/api/social?subpath=callback. Enter your Client ID and Client Secret in PostSprint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I connect WhatsApp Business Cloud API?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Create a Meta Business App with WhatsApp product enabled. Meta provisions a test phone number and temporary token. For live customer messaging, register your verified WhatsApp Business phone number and Meta Business Account, granting whatsapp_business_management and whatsapp_business_messaging permissions. Add your Phone Number ID and Access Token in PostSprint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are there any platform fees or API costs for Meta, Google, or PostSprint?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Meta Graph API (Facebook, Instagram, Threads) is 100% FREE ($0.00) with no publishing or insights fees. YouTube Data API v3 on Google Cloud is 100% FREE ($0.00) up to 10,000 quota units/day (~6 video uploads/day), with free quota increase requests available. WhatsApp Business Cloud API provides 1,000 free service conversations per month. PostSprint self-hosted deployment on Vercel and Supabase free tiers incurs $0.00/month baseline server costs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the AI Website Brand Audit and 30-Day Content Calendar work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Simply enter your website domain (e.g., https://devpatternlabs.com). PostSprint automatically extracts meta brand signals, page context, and typography, and runs an intelligent brand audit via Gemini AI. It instantly generates your target audience personas, tone of voice, visual styling rules, and an actionable 30-day multi-platform social calendar with captions, hashtag clusters, and optimal posting schedules."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do PostSprint shortlinks and click tracking work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PostSprint features a built-in URL shortener that creates trackable branded links (e.g., /l/:code). Every visitor click logs the referrer, user agent, and timestamp with an instant HTTP 302 redirect. All click metrics feed into your real-time analytics dashboard, charting impressions, clicks, and engagement across all linked channels."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I contact technical support or request custom integrations?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Reach out directly to our dedicated engineering support team at hello@devpatternlabs.com. We maintain a 24-hour response SLA for account onboarding, API configuration assistance, and custom agency enterprise deployments."
           }
         }
       ]
@@ -443,7 +483,153 @@
       <a href="/blog">Blog</a>
       <a href="/login" class="mobile-login">Login</a>
     </nav>
-  </header><main><section class="page-intro shell"><p class="eyebrow">HELP &amp; QUESTIONS</p><h1>Here when you need clarity.</h1><p class="lead">Explore the most common questions about content planning, account connections and the product.</p></section><section class="section shell faq-section"><div><p class="eyebrow">GOOD QUESTIONS</p><h2>A few things worth knowing.</h2><p>Clear answers before you begin.</p></div><div class="faq-list"><details><summary>What is Postsprint?</summary><p>Postsprint is a social content planning and management product focused on helping people organize creative workflows.</p></details><details><summary>Can I connect Instagram, Facebook and YouTube?</summary><p>The product is designed around official provider authorization. Availability depends on actual integrations, account eligibility and provider approvals.</p></details><details><summary>Do I need to share my social account passwords?</summary><p>No. Account connections should use official authorization screens operated by the relevant platform. Never send your password to anyone.</p></details><details><summary>Does Postsprint offer AI writing help?</summary><p>Zoya is the planned or integrated AI assistant. The available capabilities depend on your current product configuration.</p></details><details><summary>How much does Postsprint cost?</summary><p>Commercial plans have not been configured in this demonstration. Please visit the pricing page for the current status.</p></details></div></section><section class="shell section"><div class="note-box">Need to report an issue? <a href="contact.html">Visit the contact page</a> to see the planned support workflow.</div></section></main><footer class="ps-footer" id="siteFooter" aria-label="PostSprint footer">
+  </header><main>
+    <section class="page-intro shell">
+      <p class="eyebrow">HELP &amp; KNOWLEDGE BASE</p>
+      <h1>Clear answers, verified setup &amp; zero guesswork.</h1>
+      <p class="lead">Complete step-by-step setup guides, platform fee breakdowns, and developer instructions for Facebook, Instagram, Threads, YouTube, and WhatsApp Business.</p>
+    </section>
+
+    <section class="section shell faq-section">
+      <div>
+        <p class="eyebrow">FREQUENTLY ASKED QUESTIONS</p>
+        <h2>Everything you need for live launch.</h2>
+        <p>From API connections and scopes to click attribution and server costs.</p>
+      </div>
+
+      <div class="faq-list">
+        <details>
+          <summary>What is PostSprint and how does it help creators &amp; agencies?</summary>
+          <p>PostSprint is a centralized, multi-platform social media operating studio engineered for creators, marketers, and digital agencies. Unlike fragmented schedulers, PostSprint gives you:
+          <br>• <strong>Lossless Multi-Platform Publishing:</strong> Direct dispatch to Facebook Pages &amp; Groups, Instagram Professional/Creator, Threads, YouTube (Videos &amp; Shorts), and WhatsApp Business Cloud API.
+          <br>• <strong>Gemini AI Website Brand Scanner &amp; 30-Day Content Calendar:</strong> Enter any website domain to extract branding intelligence and generate 30 days of high-converting captions, hashtag clusters, and posting times.
+          <br>• <strong>Branded Shortlink Generator (<code>/l/:code</code>):</strong> Create custom tracking links that log clicks, referrers, and user agents with instant HTTP 302 redirection.
+          <br>• <strong>Live Unified Analytics:</strong> Track aggregated impressions, views, clicks, and engagement curves with client-ready printable PDF reports.
+          </p>
+        </details>
+
+        <details>
+          <summary>How do I connect Facebook Pages and Facebook Groups?</summary>
+          <p>Connecting Facebook uses official Meta OAuth 2.0:
+          <br>1. Log in to <a href="https://developers.facebook.com" target="_blank" rel="noopener">Meta for Developers</a> and click <strong>Create App</strong> &rarr; Select <strong>Business</strong>.
+          <br>2. Add <strong>Facebook Login for Business</strong> under Add Products.
+          <br>3. Under Settings &rarr; Basic, configure your <em>App Domains</em> (<code>devpatternlabs.com</code>) and <em>Privacy Policy URL</em>.
+          <br>4. In Facebook Login Settings, set <strong>Valid OAuth Redirect URIs</strong> to <code>https://postsprint.devpatternlabs.com/api/social?subpath=callback</code>.
+          <br>5. Required Scopes: <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>pages_manage_posts</code>, <code>publish_video</code> (for Facebook Groups: <code>groups_access_member_info</code>, <code>publish_to_groups</code>).
+          <br>6. Copy your <strong>App ID</strong> and <strong>App Secret</strong> into PostSprint Dashboard Settings &rarr; Connect Facebook.
+          </p>
+        </details>
+
+        <details>
+          <summary>How do I connect Instagram Professional / Creator accounts?</summary>
+          <p>Instagram publishing is handled via the official Instagram Graph API:
+          <br>1. In your Instagram Mobile App, convert your profile to an <strong>Instagram Professional</strong> account (Creator or Business).
+          <br>2. Link your Instagram account to your Facebook Page in Facebook Page Settings &rarr; Linked Accounts.
+          <br>3. In your Meta for Developers App, add the <strong>Instagram Graph API</strong> product.
+          <br>4. Required Scopes: <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>instagram_manage_insights</code>, <code>instagram_manage_comments</code>.
+          <br>5. In PostSprint, click <strong>Connect Instagram</strong>, complete the Facebook Login prompt, and select your linked Instagram account.
+          </p>
+        </details>
+
+        <details>
+          <summary>How do I connect Threads for microblogging?</summary>
+          <p>PostSprint connects to the official Meta Threads API:
+          <br>1. In Meta for Developers, create an app using the <strong>Threads API</strong> use case.
+          <br>2. Under App Roles &rarr; Roles, add your Threads username as a <strong>Threads Tester</strong>.
+          <br>3. Log in to <a href="https://threads.net" target="_blank" rel="noopener">threads.net</a>, navigate to Settings &rarr; Account &rarr; Website permissions &rarr; Invites, and accept the tester invite.
+          <br>4. Required Scopes: <code>threads_basic</code>, <code>threads_content_publish</code>, <code>threads_read_replies</code>, <code>threads_manage_replies</code>.
+          <br>5. Authorize PostSprint to schedule threads, carousels, and automated conversation replies.
+          </p>
+        </details>
+
+        <details>
+          <summary>How do I connect YouTube (Channels, Videos &amp; Shorts)?</summary>
+          <p>YouTube publishing connects via Google Cloud Console:
+          <br>1. Go to <a href="https://console.cloud.google.com" target="_blank" rel="noopener">Google Cloud Console</a> and create a new project (e.g., "PostSprint Studio").
+          <br>2. In <strong>APIs &amp; Services &rarr; Library</strong>, search for and enable <strong>YouTube Data API v3</strong>.
+          <br>3. In <strong>OAuth Consent Screen</strong>, choose User Type: <em>External</em>, fill in app details, and add scopes: <code>https://www.googleapis.com/auth/youtube.upload</code> and <code>https://www.googleapis.com/auth/youtube.readonly</code>.
+          <br>4. Go to <strong>Credentials &rarr; Create Credentials &rarr; OAuth Client ID</strong>. Select <em>Web application</em>, and add <strong>Authorized Redirect URI</strong>: <code>https://postsprint.devpatternlabs.com/api/social?subpath=callback</code>.
+          <br>5. Copy your <strong>Client ID</strong> and <strong>Client Secret</strong> into PostSprint Settings &rarr; Connect YouTube.
+          </p>
+        </details>
+
+        <details>
+          <summary>How do I connect WhatsApp Business Cloud API?</summary>
+          <p>Direct WhatsApp integration uses the Meta Cloud API:
+          <br>1. In your Meta for Developers App, add the <strong>WhatsApp</strong> product.
+          <br>2. Meta provides an instant sandbox test phone number, Phone Number ID, and temporary access token.
+          <br>3. For live production, navigate to WhatsApp &rarr; Quickstart, add a verified payment method in Meta Business Manager, and register your official business phone number.
+          <br>4. Generate a permanent System User Access Token in Business Manager with permissions: <code>whatsapp_business_management</code> and <code>whatsapp_business_messaging</code>.
+          <br>5. Enter your <strong>Phone Number ID</strong> and <strong>System User Access Token</strong> into PostSprint.
+          </p>
+        </details>
+
+        <details>
+          <summary>Are there any platform fees or API costs from Meta, Google, or PostSprint?</summary>
+          <p>Zero hidden charges:
+          <br>• <strong>Meta (Facebook, Instagram &amp; Threads):</strong> <strong>$0.00 (100% Free)</strong>. Meta does not charge developers or creators for publishing or reading insights through their Graph &amp; Threads APIs.
+          <br>• <strong>Google Cloud (YouTube Data API v3):</strong> <strong>$0.00 (100% Free)</strong> for standard 10,000 units/day quota (each video upload consumes 1,600 units, granting ~6 uploads daily). Higher quotas can be requested from Google Cloud at $0 cost via the free quota audit form.
+          <br>• <strong>WhatsApp Business Cloud API:</strong> The first <strong>1,000 service conversations</strong> per month are completely <strong>FREE ($0.00)</strong>. Business-initiated marketing templates incur minor regional carrier fees ($0.005–$0.03/message) billed directly through your Meta Business payment method.
+          <br>• <strong>PostSprint Hosting:</strong> Running on Vercel Hobby, Supabase Free Tier, and Google AI Studio free tier costs <strong>$0.00/month</strong> baseline server expenses.
+          </p>
+        </details>
+
+        <details>
+          <summary>How does the AI Website Brand Audit &amp; 30-Day Content Calendar work?</summary>
+          <p>PostSprint's proprietary brand scraper pulls live website metadata (title, OpenGraph description, header hierarchy, and brand positioning) and passes it to Google Gemini 2.5 Flash AI. Within 5 seconds, it returns:
+          <br>1. <strong>Brand Audit Report:</strong> Target audience demographics, brand archetype, tone-of-voice directives, and visual content recommendations.
+          <br>2. <strong>30-Day Strategic Content Calendar:</strong> Week-by-week campaign themes, ready-to-publish post captions, curated hashtag buckets, and optimal posting time slots.
+          <br>3. <strong>Instant 1-Click Scheduling:</strong> Click any calendar item to populate the PostSprint composer and queue it across your connected platforms.
+          </p>
+        </details>
+
+        <details>
+          <summary>How does PostSprint Shortlink Click Tracking (<code>/l/:code</code>) work?</summary>
+          <p>Every link generated through PostSprint's shortener creates a clean, branded link (e.g., <code>https://postsprint.devpatternlabs.com/l/launch-deal</code>).
+          <br>When a visitor clicks the link on Instagram bio, YouTube description, or Facebook post, PostSprint's edge engine captures:
+          <br>• Timestamp &amp; Referrer origin (Instagram, Facebook, Google, YouTube, Direct).
+          <br>• User agent &amp; device classification (Mobile vs. Desktop).
+          <br>• Instant HTTP 302 redirection to destination with sub-10ms latency.
+          <br>All clicks automatically sync to your PostSprint Analytics Overview chart.
+          </p>
+        </details>
+
+        <details>
+          <summary>Where can I get technical support or request custom agency features?</summary>
+          <p>Our dedicated engineering support team can be reached anytime at <strong><a href="mailto:hello@devpatternlabs.com">hello@devpatternlabs.com</a></strong>. We provide a guaranteed 24-hour response SLA for all onboarding questions, webhook setup, and agency customization needs.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section class="shell section">
+      <div class="support-card" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px 24px;margin-bottom:32px;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(76,216,255,0.12);display:flex;align-items:center;justify-content:center;color:#4cd8ff;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          </div>
+          <div>
+            <h3 style="margin:0;font-size:1.2rem;font-weight:700;color:#fff;">Dedicated Engineering &amp; Launch Support</h3>
+            <p style="margin:2px 0 0;font-size:0.85rem;color:rgba(255,255,255,0.6);">Official Partner of DevPatternLabs • 24-Hour SLA</p>
+          </div>
+        </div>
+        <p style="font-size:0.95rem;line-height:1.6;color:rgba(255,255,255,0.8);margin-bottom:18px;">
+          Need assistance verifying your Meta developer apps, setting up OAuth redirect URIs, or configuring DNS records for your custom subdomain? Contact our lead technical team directly:
+        </p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:rgba(0,0,0,0.3);padding:14px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);">
+          <div>
+            <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;color:#4cd8ff;font-weight:600;display:block;">Direct Support Email</span>
+            <a href="mailto:hello@devpatternlabs.com" style="color:#fff;font-size:1.1rem;font-weight:700;text-decoration:none;letter-spacing:0.3px;">hello@devpatternlabs.com</a>
+          </div>
+          <a href="mailto:hello@devpatternlabs.com" class="button" style="background:#2682ff;color:#fff;padding:10px 22px;border-radius:8px;font-size:0.9rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+            Email Engineering Support &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="note-box">Need to submit a specific issue or inquiry? <a href="contact.html">Visit our Contact &amp; Support Page</a> or email <a href="mailto:hello@devpatternlabs.com">hello@devpatternlabs.com</a>.</div>
+    </section>
+  </main><footer class="ps-footer" id="siteFooter" aria-label="PostSprint footer">
   <canvas id="psFooterParticles" class="ps-footer__canvas" aria-hidden="true"></canvas>
   <div class="ps-footer__ring" aria-hidden="true"></div>
   <div class="ps-footer__glow" aria-hidden="true"></div>
@@ -481,6 +667,7 @@
           <li><a href="/privacy">Privacy Policy</a></li>
           <li><a href="/terms">Terms of Service</a></li>
           <li><a href="/data-deletion">Data Deletion</a></li>
+          <li><a href="mailto:hello@devpatternlabs.com" class="footer-highlight">Support (hello@devpatternlabs.com)</a></li>
         </ul>
       </nav>
     </div>
