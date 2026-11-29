@@ -273,7 +273,7 @@ async function handler(req, res) {
         avatarUrl: userInfo.avatarUrl
       });
 
-      // Role check: ONLY explorewithharizz@gmail.com can be admin
+      // Role check: ONLY devpatternlabs@gmail.com can be admin
       if (normalizedEmail === ADMIN_EMAIL) {
         if (user.role !== 'admin') {
           await db.updateUser(user.id, { role: 'admin' });
@@ -526,7 +526,7 @@ async function handler(req, res) {
         return res.status(200).json({ authenticated: false, user: null, entitlements: null });
       }
 
-      // Check admin role assignment: ONLY explorewithharizz@gmail.com can be admin
+      // Check admin role assignment: ONLY devpatternlabs@gmail.com can be admin
       const normalizedEmail = db.normalizeEmail(user.email);
       let userRole = 'user';
       if (normalizedEmail === ADMIN_EMAIL) {

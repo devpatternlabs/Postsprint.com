@@ -1,6 +1,6 @@
 // api/admin.js
 // Postmint Protected Admin Gateway & Management API
-// Strictly enforced server-side authentication and role validation for explorewithharizz@gmail.com
+// Strictly enforced server-side authentication and role validation for devpatternlabs@gmail.com
 
 const db = require('../lib/db');
 const { getAuthenticatedUser } = require('../lib/auth-session');
@@ -25,7 +25,7 @@ async function handler(req, res) {
     return res.status(403).json({
       success: false,
       error: 'forbidden',
-      message: 'Access Denied. Only the administrator (explorewithharizz@gmail.com) can access this resource.'
+      message: 'Access Denied. Only the administrator (devpatternlabs@gmail.com) can access this resource.'
     });
   }
 

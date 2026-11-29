@@ -22,7 +22,7 @@ async function handler(req, res) {
   const isVercelCron = Boolean(req.headers['x-vercel-cron']);
   const isSecretMatch = cronSecret && (authHeader === `Bearer ${cronSecret}` || req.query.secret === cronSecret);
   const authUser = await getAuthenticatedUser(req);
-  const isAdmin = authUser && (authUser.role === 'admin' || authUser.email === 'explorewithharizz@gmail.com');
+  const isAdmin = authUser && (authUser.role === 'admin' || authUser.email === 'devpatternlabs@gmail.com' || authUser.email === 'explorewithharizz@gmail.com');
 
   if (!isVercelCron && !isSecretMatch && !isAdmin) {
     console.warn('[Cron Auth] Unauthorized cron trigger attempt');
