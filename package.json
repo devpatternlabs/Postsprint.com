@@ -1,16 +1,18 @@
 {
   "name": "postsprint",
   "version": "2.0.0",
-  "description": "PostSprint Unified Social Media Studio",
+  "description": "PostSprint — AI Social Media Optimization & 30-Day Script Calendar Studio",
   "scripts": {
-    "start": "node server.js",
-    "config:social": "node auto-configure-social.js",
-    "social:status": "node auto-configure-social.js --status",
-    "social:mock": "node auto-configure-social.js --mock",
-    "social:validate": "node auto-configure-social.js --validate",
-    "social:export": "node auto-configure-social.js --export"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "server": "node server.js"
   },
   "dependencies": {
+    "lucide-react": "^1.84.0",
+    "next": "^14.2.24",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "sharp": "^0.35.5"
   }
 }

@@ -11,12 +11,12 @@ const facebook = require('../lib/facebook');
 const facebookService = require('../services/facebook');
 const socialChats = require('../lib/social-chats');
 const { getAuthenticatedUser } = require('../lib/auth-session');
-const { getUserEntitlements, ADMIN_EMAIL } = require('../lib/entitlements');
+const { getUserEntitlements } = require('../lib/entitlements');
 
 async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-User-Id, X-User-Email, X-UserId, X-UserEmail');
 
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
@@ -41,7 +41,25 @@ async function handler(req, res) {
 
   let payload = {};
   if (req.body) {
-    payload = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body;
+    try {
+      payload = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body;
+    } catch (_) {
+      payload = {};
+    }
+  } else if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') {
+    try {
+      const rawBody = await new Promise((resolve) => {
+        let data = '';
+        req.on('data', chunk => { data += chunk; });
+        req.on('end', () => resolve(data));
+        req.on('error', () => resolve(''));
+      });
+      if (rawBody) {
+        payload = JSON.parse(rawBody);
+      }
+    } catch (_) {
+      payload = {};
+    }
   }
 
   try {
@@ -166,7 +184,7 @@ async function handler(req, res) {
     // 0. POST /api/social/signed-upload-url - Direct Browser-to-Supabase Upload (Bypasses Vercel 4.5MB limit)
     // -------------------------------------------------------------
     if ((subpath === 'signed-upload-url' || subpath === 'signed_upload_url') && req.method === 'POST') {
-      const authUser = await getAuthenticatedUser(req);
+      const authUser = await getAuthenticatedUser(req, payload);
       const activeUserId = (authUser && authUser.role === 'admin' && payload.userId)
         ? payload.userId
         : (authUser ? authUser.id : (payload.userId || 'usr_default_postmint'));
@@ -193,7 +211,7 @@ async function handler(req, res) {
     // 1. POST /api/social/upload - High-Quality Supabase Storage Upload
     // -------------------------------------------------------------
     if (subpath === 'upload' && req.method === 'POST') {
-      const authUser = await getAuthenticatedUser(req);
+      const authUser = await getAuthenticatedUser(req, payload);
       if (!authUser) {
         return res.status(401).json({ success: false, error: 'Authentication required to upload media.' });
       }
@@ -234,12 +252,12 @@ async function handler(req, res) {
     // 2. POST /api/social/publish - Multi-Platform Publisher & Supabase Auto-Clean
     // -------------------------------------------------------------
     if (subpath === 'publish' && req.method === 'POST') {
-      const authUser = await getAuthenticatedUser(req);
+      const authUser = await getAuthenticatedUser(req, payload);
       if (!authUser) {
         return res.status(401).json({ success: false, error: 'Authentication required. Please log in to publish.' });
       }
-      const activeUserId = (authUser.role === 'admin' && payload.userId) ? payload.userId : authUser.id;
-      const userEmail = (authUser.role === 'admin' && payload.email) ? payload.email : authUser.email;
+      const activeUserId = (authUser.role === 'admin' && (payload.userId || payload.user_id)) ? (payload.userId || payload.user_id) : authUser.id;
+      const userEmail = (authUser.role === 'admin' && (payload.email || payload.userEmail)) ? (payload.email || payload.userEmail) : authUser.email;
       const entitlements = await getUserEntitlements(activeUserId, userEmail);
 
       if (!entitlements.canPublish) {
@@ -430,12 +448,12 @@ async function handler(req, res) {
     if (subpath === 'schedule' || subpath === 'posts/schedule') {
       if (req.method === 'POST') {
         const postData = payload.post || payload;
-        const authUser = await getAuthenticatedUser(req);
+        const authUser = await getAuthenticatedUser(req, postData);
         if (!authUser) {
           return res.status(401).json({ success: false, error: 'Authentication required. Please log in to schedule posts.' });
         }
         const activeUserId = (authUser.role === 'admin' && (postData.userId || payload.userId)) ? (postData.userId || payload.userId) : authUser.id;
-        const userEmail = (authUser.role === 'admin' && (postData.email || payload.email)) ? (postData.email || payload.email) : authUser.email;
+        const userEmail = (authUser.role === 'admin' && (postData.email || payload.email || postData.userEmail || payload.userEmail)) ? (postData.email || payload.email || postData.userEmail || payload.userEmail) : authUser.email;
         const entitlements = await getUserEntitlements(activeUserId, userEmail);
 
         if (!entitlements.canPublish) {
@@ -719,8 +737,7 @@ async function handler(req, res) {
       const isVercelCron = Boolean(req.headers['x-vercel-cron']);
       const isSecretMatch = cronSecret && (authHeader === `Bearer ${cronSecret}` || req.query.secret === cronSecret);
       const authUser = await getAuthenticatedUser(req);
-      const normalizedEmail = (authUser?.email_normalized || authUser?.email || '').trim().toLowerCase();
-      const isAdmin = authUser && (authUser.role === 'admin' || normalizedEmail === ADMIN_EMAIL);
+      const isAdmin = authUser && (authUser.role === 'admin' || authUser.email === 'explorewithharizz@gmail.com');
 
       if (!isVercelCron && !isSecretMatch && !isAdmin) {
         return res.status(401).json({ success: false, error: 'Unauthorized cron trigger' });
@@ -1019,101 +1036,6 @@ async function handler(req, res) {
       const userEmail = (req.query && req.query.email) || authUser?.email || null;
       const entitlements = await getUserEntitlements(activeUserId, userEmail);
       return res.status(200).json({ success: true, entitlements });
-    }
-
-    // -------------------------------------------------------------
-    // 10. GET /l/:code or /api/social/l - Shortlink Click Tracker & Redirector
-    // -------------------------------------------------------------
-    if (subpath === 'l' || subpath.startsWith('l/')) {
-      const code = (req.query?.code || subpath.replace(/^l\/?/, '')).trim();
-      const shortlink = await db.getShortlink(code);
-      if (shortlink && shortlink.original_url) {
-        const meta = {
-          ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '',
-          userAgent: req.headers['user-agent'] || '',
-          referer: req.headers['referer'] || ''
-        };
-        await db.recordShortlinkClick(code, meta).catch(() => {});
-        res.writeHead(302, { Location: shortlink.original_url });
-        return res.end();
-      }
-      res.writeHead(302, { Location: '/' });
-      return res.end();
-    }
-
-    // -------------------------------------------------------------
-    // 11. POST / GET /api/social/link - Create & List Shortlinks
-    // -------------------------------------------------------------
-    if (subpath === 'link' || subpath === 'shortlink' || subpath === 'shortlinks') {
-      if (req.method === 'POST') {
-        const authUser = await getAuthenticatedUser(req).catch(() => null);
-        const originalUrl = (payload.originalUrl || payload.url || '').trim();
-        if (!originalUrl) {
-          return res.status(400).json({ success: false, message: 'originalUrl is required' });
-        }
-        const link = await db.createShortlink({
-          originalUrl,
-          postId: payload.postId || null,
-          platform: payload.platform || 'all',
-          userId: authUser?.id || payload.userId || 'usr_default_postmint'
-        });
-        return res.status(200).json({ success: true, link });
-      }
-      if (req.method === 'GET') {
-        const authUser = await getAuthenticatedUser(req).catch(() => null);
-        const userId = authUser?.id || req.query?.userId || null;
-        const links = await db.getShortlinks(userId);
-        return res.status(200).json({ success: true, count: links.length, links });
-      }
-    }
-
-    // -------------------------------------------------------------
-    // 12. GET / POST /api/social/analytics - Analytics Summary & Live Metrics Sync
-    // -------------------------------------------------------------
-    if (subpath === 'analytics' || subpath === 'analytics/sync') {
-      const authUser = await getAuthenticatedUser(req).catch(() => null);
-      const userId = (authUser?.role === 'admin' && (req.query?.userId || payload?.userId)) ? (req.query?.userId || payload?.userId) : authUser?.id;
-
-      // Live metrics sync with connected YouTube / Meta platforms if requested
-      if (req.method === 'POST' || req.query?.sync === 'true') {
-        try {
-          const accounts = await db.getSocialAccounts(userId);
-          const posts = await db.getPosts(userId);
-
-          for (const p of posts) {
-            // Check YouTube videos
-            const ytTarget = (p.targets || []).find(t => t.platform === 'youtube' && t.status === 'published');
-            if (ytTarget && ytTarget.platform_post_id) {
-              const ytAcc = accounts.find(a => a.platform === 'youtube');
-              if (ytAcc && ytAcc.access_token) {
-                try {
-                  const decryptedToken = db.decryptToken ? db.decryptToken(ytAcc.access_token) : ytAcc.access_token;
-                  const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(ytTarget.platform_post_id)}`, {
-                    headers: { 'Authorization': `Bearer ${decryptedToken}` }
-                  });
-                  if (vRes.ok) {
-                    const vData = await vRes.json();
-                    const stats = vData.items?.[0]?.statistics;
-                    if (stats) {
-                      await db.updatePostMetrics(p.id, {
-                        views: Number(stats.viewCount || 0),
-                        likes: Number(stats.likeCount || 0),
-                        comments: Number(stats.commentCount || 0),
-                        impressions: Math.round(Number(stats.viewCount || 0) * 1.4)
-                      });
-                    }
-                  }
-                } catch (e) {}
-              }
-            }
-          }
-        } catch (syncErr) {
-          console.warn('[Analytics Sync Warning]:', syncErr.message);
-        }
-      }
-
-      const analyticsData = await db.getAnalyticsOverview(userId);
-      return res.status(200).json({ success: true, ...analyticsData });
     }
 
     return res.status(404).json({ success: false, error: `Unknown social API route: /api/social/${subpath}` });
