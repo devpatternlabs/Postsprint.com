@@ -18,8 +18,8 @@ const nextConfig = {
       { source: '/signin', destination: '/dashboard', permanent: false },
       { source: '/get-started', destination: '/dashboard', permanent: false },
       { source: '/app', destination: '/dashboard', permanent: false },
-      { source: '/pricing', destination: '/#pricing', permanent: false },
-      { source: '/features', destination: '/#features', permanent: false },
+      { source: '/pricing', destination: '/', permanent: false },
+      { source: '/features', destination: '/', permanent: false },
     ];
   },
 };
