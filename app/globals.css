@@ -1,25 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --ink: #101c34;
-  --navy: #192a4a;
+  --primary-blue: #173b70;
+  --action-blue: #2563eb;
+  --ink: #172033;
+  --navy: #173b70;
   --muted: #64748b;
   --muted-light: #94a3b8;
-  --blue: #1465f4;
-  --blue-hover: #0b53d4;
-  --blue-deep: #0a3bb0;
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --blue-deep: #173b70;
   --blue-soft: #eff6ff;
   --blue-border: #bfdbfe;
   --line: #e2e8f0;
-  --bg: #ffffff;
+  --bg: #f4f7fb;
   --light: #f8fafc;
   --card-bg: #ffffff;
   --radius-sm: 8px;
-  --radius: 16px;
-  --radius-lg: 24px;
-  --shadow: 0 14px 40px rgba(20, 101, 244, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 20px 48px rgba(20, 101, 244, 0.14), 0 4px 12px rgba(0, 0, 0, 0.05);
-  --font-main: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow: 0 10px 30px rgba(23, 59, 112, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03);
+  --shadow-hover: 0 16px 38px rgba(23, 59, 112, 0.12), 0 4px 10px rgba(0, 0, 0, 0.04);
+  --font-main: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-heading: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -681,3 +683,84 @@ input, textarea, select {
     font-size: 36px;
   }
 }
+
+/* Studio Tabs & Controls */
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  background: transparent;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: #172033;
+  background: #e2e8f0;
+}
+
+.tab-btn.active {
+  color: #2563eb;
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.filter-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.filter-pill.active {
+  background: #173b70;
+  color: #ffffff;
+  border-color: #173b70;
+}
+
+.pricing-card.popular {
+  border: 2px solid #2563eb;
+  position: relative;
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.1);
+}
+
+.badge-pill {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 12px;
+  border-radius: 999px;
+  letter-spacing: 1px;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+

@@ -1,24 +1,24 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'PostSprint — AI Social Media Optimization & 30-Day Script Calendar Studio',
-  description: 'Audit your website brand voice, optimize social profiles, and generate 30 days of high-converting video script hooks and content ideas. Directly connected to Meta, YouTube, Threads, and WhatsApp.',
-  keywords: 'social media optimization, SMO tool, content calendar, video script ideas, brand audit, Instagram scheduler, YouTube shorts planner, Threads API, PostSprint',
+  title: 'DPL Social AI — AI Social Media Management & 30-Day Script Studio',
+  description: 'Understand your business from your website and social accounts. Generate a strategic 30-day content plan, create platform-specific scripts in AI Script Studio, and publish across 7 major platforms from one dashboard.',
+  keywords: 'DPL Social AI, Dev Pattern Labs, social media management, 30-day content calendar, AI script studio, Instagram scheduler, LinkedIn publisher, YouTube shorts planner, TikTok posting, Pinterest API, X threads',
   metadataBase: new URL('https://postsprint.devpatternlabs.com'),
   alternates: {
     canonical: 'https://postsprint.devpatternlabs.com',
   },
   openGraph: {
-    title: 'PostSprint — AI Social Media Optimization & 30-Day Script Calendar Studio',
-    description: 'Audit your brand and generate a 30-day video script calendar in 60 seconds with zero platform fees.',
+    title: 'DPL Social AI by Dev Pattern Labs — Plan. Create. Schedule. Grow.',
+    description: 'Understand your business from your website, generate a strategic 30-day content plan across 6 core pillars, create platform-specific scripts, and publish across 7 major networks.',
     url: 'https://postsprint.devpatternlabs.com',
-    siteName: 'PostSprint',
+    siteName: 'DPL Social AI',
     images: [
       {
         url: '/logo.png',
         width: 1200,
         height: 630,
-        alt: 'PostSprint Social Media Studio',
+        alt: 'DPL Social AI Studio',
       },
     ],
     locale: 'en_US',
@@ -26,14 +26,14 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PostSprint — AI Social Media Optimization & Script Calendar',
-    description: 'Direct Meta, Threads, YouTube & WhatsApp publishing studio with AI brand scanning.',
+    title: 'DPL Social AI by Dev Pattern Labs',
+    description: 'AI-powered social media management SaaS across 7 platforms with 30-day concept planning.',
     images: ['/logo.png'],
   },
 };
 
 export const viewport = {
-  themeColor: '#1465f4',
+  themeColor: '#173b70',
   width: 'device-width',
   initialScale: 1,
 };

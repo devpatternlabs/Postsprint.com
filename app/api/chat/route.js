@@ -4,113 +4,610 @@ export const dynamic = 'force-dynamic';
 
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 
-// Fallback generator for 30 distinct day-by-day script ideas & SMO audit
-function generateFallbackAudit(url = 'https://devpatternlabs.com', brandSummary = 'Full-stack software design and social media publishing agency') {
-  const domain = url.replace(/https?:\/\//i, '').split('/')[0] || 'Brand';
-  
-  const pillars = [
-    { name: 'Educational / Value', tag: 'edu', color: '#10b981' },
-    { name: 'Authority / Proof', tag: 'proof', color: '#6366f1' },
-    { name: 'Behind The Scenes', tag: 'bts', color: '#f59e0b' },
-    { name: 'Community Engagement', tag: 'community', color: '#ec4899' },
-    { name: 'Direct Offer / CTA', tag: 'pitch', color: '#3b82f6' }
+// 6 Core Content Pillars from Technical PRD Section 5.4:
+// 1. Educational (8)
+// 2. Industry insights (5)
+// 3. Product and service awareness (6)
+// 4. Trust and credibility (4)
+// 5. Engagement (4)
+// 6. Conversion (3)
+// Total = 30 concepts
+const PILLARS_CONFIG = [
+  { name: 'Educational', tag: 'edu', count: 8, color: '#10b981' },
+  { name: 'Industry insights', tag: 'industry', count: 5, color: '#6366f1' },
+  { name: 'Product and service awareness', tag: 'awareness', count: 6, color: '#2563eb' },
+  { name: 'Trust and credibility', tag: 'trust', count: 4, color: '#f59e0b' },
+  { name: 'Engagement', tag: 'engagement', count: 4, color: '#ec4899' },
+  { name: 'Conversion', tag: 'conversion', count: 3, color: '#ef4444' }
+];
+
+// Fallback business intelligence extraction
+function generateBusinessProfile(url = 'https://devpatternlabs.com', brandSummary = '') {
+  let hostname = 'devpatternlabs.com';
+  try {
+    hostname = new URL(url.startsWith('http') ? url : `https://${url}`).hostname;
+  } catch (e) {
+    hostname = url.replace(/https?:\/\//i, '').split('/')[0] || 'Brand';
+  }
+
+  const baseName = hostname.split('.')[0];
+  const brandName = baseName ? (baseName.charAt(0).toUpperCase() + baseName.slice(1)) : 'DevPatternLabs';
+
+  return {
+    business_name: brandName === 'Devpatternlabs' ? 'Dev Pattern Labs' : brandName,
+    industry: 'Software Engineering & AI Social SaaS',
+    products_or_services: [
+      'Full-Stack Cloud & Web Solutions',
+      'AI Social Automation Systems',
+      'Custom Multi-Tenant SaaS Development',
+      'Digital Workflow Engineering'
+    ],
+    target_audience: [
+      'Small Business Owners',
+      'Digital Marketing Agencies',
+      'Content Creators & SMMs',
+      'B2B Founders & Marketing Teams'
+    ],
+    brand_tone: 'Authoritative, Practical, Strategic, Visionary',
+    core_value_proposition: brandSummary || 'Helping modern businesses turn online ideas and code into consistent social client momentum.',
+    suggested_content_pillars: PILLARS_CONFIG.map(p => p.name),
+    source_urls: [
+      `https://${hostname}`,
+      `https://${hostname}/about`,
+      `https://${hostname}/services`,
+      `https://${hostname}/case-studies`
+    ]
+  };
+}
+
+// Generate exactly 30 structured concepts adhering strictly to PRD Section 5.4 distribution
+function generate30DayStrategy(profile) {
+  const brand = profile.business_name || 'Your Brand';
+  const concepts = [];
+
+  const rawPillarDistributions = [
+    // 8 Educational
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'The #1 Workflow Mistake Costing Brands 10+ Hours Every Week',
+      angle: 'Highlight inefficient manual social scheduling and show the automated batch pipeline.',
+      hook: `If your team spends more than 2 hours a day manually formatting social posts, stop scrolling...`,
+      formats: ['Reel/Shorts', 'Carousel', 'Post'],
+      platforms: ['Instagram', 'LinkedIn', 'YouTube', 'TikTok'],
+      cta: 'Save this post and share it with your content manager.'
+    },
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'How to Turn 1 Core Business Asset into 7 Platform-Specific Formats',
+      angle: 'Explain multi-platform content distribution principles without reposting identical raw files.',
+      hook: `Never cross-post the exact same caption to LinkedIn and TikTok. Here is why...`,
+      formats: ['Carousel', 'Reel/Shorts'],
+      platforms: ['LinkedIn', 'Instagram', 'X'],
+      cta: 'Check the carousel breakdown for the full aspect ratio guide.'
+    },
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'The 3-Second Hook Rule for Short-Form Video in 2026',
+      angle: 'Teach how visual pattern interrupts and high-contrast text hooks capture high retention.',
+      hook: `90% of viewers scroll away in the first 1.8 seconds. Here are 3 opening hooks that fix that...`,
+      formats: ['Reel/Shorts', 'Video'],
+      platforms: ['YouTube', 'Instagram', 'TikTok'],
+      cta: 'Comment "HOOKS" for our swipe file of 50 proven opening angles.'
+    },
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'Why Official APIs Outperform Scraping Tools Every Single Time',
+      angle: 'Educate founders on account safety, token exchange, and permanent webhook reliability.',
+      hook: `Is your scheduling software risking your Instagram or LinkedIn account?`,
+      formats: ['Post', 'Thread'],
+      platforms: ['LinkedIn', 'X', 'Facebook'],
+      cta: 'Follow for daily engineering insights on official API infrastructure.'
+    },
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'Understanding Social Algorithms: Views vs. Real Qualified Inquiries',
+      angle: 'Shift audience mindset from vanity metric chasing to strategic buyer intent content.',
+      hook: `A post with 1,200 views can generate $25,000 in pipeline while a 1M view meme generates $0.`,
+      formats: ['Carousel', 'Post'],
+      platforms: ['LinkedIn', 'Instagram', 'X'],
+      cta: 'Bookmark this framework before writing your next campaign.'
+    },
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'Step-by-Step Breakdown of a High-Converting Social Bio',
+      angle: 'Audit the structure of high-converting profile headers: Who, What, Proof, CTA.',
+      hook: `Your social media bio is losing you clients if it does not answer these two questions...`,
+      formats: ['Reel/Shorts', 'Carousel'],
+      platforms: ['Instagram', 'TikTok', 'Pinterest'],
+      cta: 'Update your bio today using this 4-line formula.'
+    },
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'The 60-Second Framework to Script Any Educational Video',
+      angle: 'Break down Hook -> The Problem -> The 3 Core Steps -> Clear Call to Action.',
+      hook: `Writing a 60-second video script doesn't take 3 hours. Watch this template...`,
+      formats: ['Reel/Shorts', 'Video'],
+      platforms: ['YouTube', 'Instagram', 'TikTok'],
+      cta: 'Use this exact script outline for your next reel.'
+    },
+    {
+      pillar: 'Educational',
+      tag: 'edu',
+      color: '#10b981',
+      title: 'How Strategic Shortlinks Reveal Where Your Real Revenue Comes From',
+      angle: 'Teach how branded shortlinks isolate clicks by channel, device, and campaign.',
+      hook: `Stop relying on default link aggregators. Here is how direct tracking transforms ROI...`,
+      formats: ['Post', 'Carousel'],
+      platforms: ['LinkedIn', 'X', 'Facebook'],
+      cta: 'Test your own branded shortlink in the DPL Social AI dashboard.'
+    },
+
+    // 5 Industry insights
+    {
+      pillar: 'Industry insights',
+      tag: 'industry',
+      color: '#6366f1',
+      title: 'The 2026 Shift: Why Video-First Social Requires Scene-by-Scene Direction',
+      angle: 'Analyze how social algorithms prioritize retention curves and multi-scene pacing.',
+      hook: `The era of monotonous talking-head videos is officially over. Here is the data...`,
+      formats: ['Reel/Shorts', 'Video'],
+      platforms: ['YouTube', 'LinkedIn', 'Instagram'],
+      cta: 'Read the full research summary on our engineering journal.'
+    },
+    {
+      pillar: 'Industry insights',
+      tag: 'industry',
+      color: '#6366f1',
+      title: 'Meta & Google API Policy Changes Every Marketer Must Know',
+      angle: 'Explain recent developer updates regarding Graph API v21 and YouTube upload quotas.',
+      hook: `Big platform changes are rolling out for social media publishers this quarter...`,
+      formats: ['Post', 'Thread'],
+      platforms: ['LinkedIn', 'X'],
+      cta: 'Subscribe to our developer dispatch for weekly technical updates.'
+    },
+    {
+      pillar: 'Industry insights',
+      tag: 'industry',
+      color: '#6366f1',
+      title: 'Agency Growth Benchmarks: How Top 1% Agencies Manage 50+ Client Brands',
+      angle: 'Provide data on client retention, workspace data isolation, and team approval hierarchies.',
+      hook: `How are 5-person agencies managing 50 client social accounts without burning out?`,
+      formats: ['Carousel', 'Post'],
+      platforms: ['LinkedIn', 'Facebook'],
+      cta: 'Share your thoughts in the comments — what is your biggest agency bottleneck?'
+    },
+    {
+      pillar: 'Industry insights',
+      tag: 'industry',
+      color: '#6366f1',
+      title: 'The Future of AI in Social: Concept Planning vs. Script Generation',
+      angle: 'Explain why human approval and concept curation beat unedited AI spam every time.',
+      hook: `Generic AI content is flooding feeds. Here is why strategic concept planning wins...`,
+      formats: ['Post', 'Reel/Shorts'],
+      platforms: ['LinkedIn', 'YouTube', 'Instagram'],
+      cta: 'Drop your opinion below: Do you prefer AI assisting or fully autonomous posting?'
+    },
+    {
+      pillar: 'Industry insights',
+      tag: 'industry',
+      color: '#6366f1',
+      title: 'Cross-Platform Retention Metrics: YouTube Shorts vs. TikTok vs. Reels',
+      angle: 'Compare user behaviors and conversion friction across the major short-form networks.',
+      hook: `We analyzed 500,000 views across Shorts, TikTok, and Reels. The findings surprised us...`,
+      formats: ['Carousel', 'Video'],
+      platforms: ['YouTube', 'Instagram', 'TikTok'],
+      cta: 'Save this comparison table for your next media planning session.'
+    },
+
+    // 6 Product and service awareness
+    {
+      pillar: 'Product and service awareness',
+      tag: 'awareness',
+      color: '#2563eb',
+      title: `How ${brand} Understands Your Business Directly from Your Website`,
+      angle: 'Showcase how our AI scans authorized domains to extract true value propositions and audience personas.',
+      hook: `What if your social planner actually understood your core product offerings automatically?`,
+      formats: ['Reel/Shorts', 'Video'],
+      platforms: ['Instagram', 'YouTube', 'LinkedIn', 'Facebook'],
+      cta: 'Experience a live scan on our platform today.'
+    },
+    {
+      pillar: 'Product and service awareness',
+      tag: 'awareness',
+      color: '#2563eb',
+      title: 'Inside the AI Script Studio: From Idea to Scene-by-Scene Video Outline',
+      angle: 'Walkthrough of the 3-panel Script Studio: concepts, scene breakdowns, and voiceover timing.',
+      hook: `Turn any raw business concept into a production-ready video script in 30 seconds...`,
+      formats: ['Video', 'Carousel'],
+      platforms: ['YouTube', 'LinkedIn', 'Instagram', 'TikTok'],
+      cta: 'Try the AI Script Studio inside DPL Social AI.'
+    },
+    {
+      pillar: 'Product and service awareness',
+      tag: 'awareness',
+      color: '#2563eb',
+      title: '7 Platforms, One Unified Dashboard: Instagram, FB, LinkedIn, YT, TikTok, Pinterest & X',
+      angle: 'Showcase the unified 7-platform publisher with native approval status and zero duplicate publishing.',
+      hook: `Tired of switching between 7 different social apps every morning? Here is the fix...`,
+      formats: ['Carousel', 'Reel/Shorts'],
+      platforms: ['Instagram', 'Facebook', 'LinkedIn', 'Pinterest', 'X'],
+      cta: 'Connect all 7 channels with official zero-risk developer APIs.'
+    },
+    {
+      pillar: 'Product and service awareness',
+      tag: 'awareness',
+      color: '#2563eb',
+      title: 'Human-in-the-Loop: Why Approval Workflows Protect Brand Reputation',
+      angle: 'Demonstrate our role-based approval engine: Draft -> Pending Approval -> Approved -> Scheduled.',
+      hook: `Never let an unreviewed post go live. Here is how our team approval workflow operates...`,
+      formats: ['Post', 'Carousel'],
+      platforms: ['LinkedIn', 'Facebook', 'X'],
+      cta: 'Invite your clients to review content directly in their isolated workspace.'
+    },
+    {
+      pillar: 'Product and service awareness',
+      tag: 'awareness',
+      color: '#2563eb',
+      title: 'Centralized Multi-Platform Inbox: Never Miss a High-Intent Customer Comment',
+      angle: 'Show how incoming comments and customer inquiries flow into one real-time response studio.',
+      hook: `Every unanswered comment is a lost sale. Streamline your community management in one tab...`,
+      formats: ['Reel/Shorts', 'Post'],
+      platforms: ['Instagram', 'Facebook', 'YouTube', 'TikTok'],
+      cta: 'See how unified inbox management keeps your response times under 5 minutes.'
+    },
+    {
+      pillar: 'Product and service awareness',
+      tag: 'awareness',
+      color: '#2563eb',
+      title: 'White-Label Client Presentation & PDF Export for Agencies',
+      angle: 'Demonstrate how agencies export 30-day content roadmaps into executive printable presentations.',
+      hook: `Deliver breathtaking 30-day content strategies that impress your enterprise clients on day 1...`,
+      formats: ['Carousel', 'Post'],
+      platforms: ['LinkedIn', 'Facebook'],
+      cta: 'Export your first client content calendar with one click today.'
+    },
+
+    // 4 Trust and credibility
+    {
+      pillar: 'Trust and credibility',
+      tag: 'trust',
+      color: '#f59e0b',
+      title: 'Client Case Study: Scaling Inbound Pipeline with a Consistent 30-Day Calendar',
+      angle: 'Detail real business results achieved through disciplined, pillar-based content publishing.',
+      hook: `Here is the exact framework that helped one B2B founder generate 45 qualified inbound leads in 30 days...`,
+      formats: ['Carousel', 'Post', 'Video'],
+      platforms: ['LinkedIn', 'Instagram', 'Facebook'],
+      cta: 'Read the full verified breakdown in our case study library.'
+    },
+    {
+      pillar: 'Trust and credibility',
+      tag: 'trust',
+      color: '#f59e0b',
+      title: 'Security First: Workspace Isolation & Zero Password Sharing Policy',
+      angle: 'Highlight OAuth 2.0 encrypted token architecture and multi-tenant database isolation.',
+      hook: `Why you should NEVER give your social media passwords to an agency or tool...`,
+      formats: ['Post', 'Carousel'],
+      platforms: ['LinkedIn', 'X'],
+      cta: 'Learn more about our enterprise security architecture at Dev Pattern Labs.'
+    },
+    {
+      pillar: 'Trust and credibility',
+      tag: 'trust',
+      color: '#f59e0b',
+      title: 'Behind the Scenes: How We Built the 7-Platform Integration Engine',
+      angle: 'Developer story detailing resilience, token refresh algorithms, and zero-downtime architecture.',
+      hook: `A peek behind the engineering curtain: building a fault-tolerant multi-social publishing engine...`,
+      formats: ['Video', 'Post'],
+      platforms: ['LinkedIn', 'YouTube', 'X'],
+      cta: 'Follow our engineering journey at devpatternlabs.com.'
+    },
+    {
+      pillar: 'Trust and credibility',
+      tag: 'trust',
+      color: '#f59e0b',
+      title: 'Client Testimonial: "PostSprint Cut Our Monthly Content Planning from 20 Hours to 2"',
+      angle: 'Share authentic client quote, before/after metrics, and verified workflow acceleration.',
+      hook: `"We used to spend every Sunday night stressing about what to post on Monday morning..."`,
+      formats: ['Carousel', 'Reel/Shorts'],
+      platforms: ['Instagram', 'LinkedIn', 'Facebook'],
+      cta: 'See what other founders and creators are saying in our community.'
+    },
+
+    // 4 Engagement
+    {
+      pillar: 'Engagement',
+      tag: 'engagement',
+      color: '#ec4899',
+      title: 'Poll: Which Social Platform Drives the Highest ROI for Your Business?',
+      angle: 'Drive high-volume community comments and debate across target business audiences.',
+      hook: `Real talk: If you had to delete every social platform except ONE for your business, which one stays?`,
+      formats: ['Post', 'Reel/Shorts'],
+      platforms: ['LinkedIn', 'Instagram', 'TikTok', 'X'],
+      cta: 'Drop your vote below: Instagram, LinkedIn, YouTube, or TikTok?'
+    },
+    {
+      pillar: 'Engagement',
+      tag: 'engagement',
+      color: '#ec4899',
+      title: 'The Great Content Debate: Quantity vs. High-Production Quality in 2026',
+      angle: 'Spark authentic dialogue regarding posting frequency vs polished creative.',
+      hook: `Is posting 3x daily still effective, or is 2 high-value posts per week the winning play?`,
+      formats: ['Carousel', 'Post'],
+      platforms: ['LinkedIn', 'X', 'Threads'],
+      cta: 'Share your posting frequency experience in the replies!'
+    },
+    {
+      pillar: 'Engagement',
+      tag: 'engagement',
+      color: '#ec4899',
+      title: 'Ask Me Anything: Social Media Architecture, Automation & Growth',
+      angle: 'Offer direct founder / strategist responses to community questions for 24 hours.',
+      hook: `Drop your toughest social media bottleneck in the comments. Our team is answering every question today...`,
+      formats: ['Reel/Shorts', 'Post'],
+      platforms: ['Instagram', 'LinkedIn', 'YouTube'],
+      cta: 'Ask away below — no question is too basic!'
+    },
+    {
+      pillar: 'Engagement',
+      tag: 'engagement',
+      color: '#ec4899',
+      title: 'Spot the Difference: Bad Hook vs. High-Retention Hook',
+      angle: 'Interactive visual quiz where audience guesses which script hook outperformed by 400%.',
+      hook: `Two videos. Same information. One got 800 views, the other got 85,000. Can you spot why?`,
+      formats: ['Carousel', 'Reel/Shorts'],
+      platforms: ['Instagram', 'TikTok', 'YouTube'],
+      cta: 'Comment your answer before checking the solution on slide 4!'
+    },
+
+    // 3 Conversion
+    {
+      pillar: 'Conversion',
+      tag: 'conversion',
+      color: '#ef4444',
+      title: 'Transform Your Website into 30 Days of Strategic Social Content Today',
+      angle: 'Direct invitation to experience the AI Business Intelligence scan and Script Studio.',
+      hook: `Ready to stop staring at a blank screen and launch a 30-day content pipeline?`,
+      formats: ['Reel/Shorts', 'Post', 'Carousel'],
+      platforms: ['Instagram', 'LinkedIn', 'Facebook', 'X'],
+      cta: 'Click the link in bio to scan your domain and claim your 30-day roadmap free.'
+    },
+    {
+      pillar: 'Conversion',
+      tag: 'conversion',
+      color: '#ef4444',
+      title: 'Agency Scale: Onboard Unlimited Clients with Isolated Multi-Tenant Workspaces',
+      angle: 'Target agency owners ready to streamline team approvals and multi-platform publishing.',
+      hook: `If you run a digital marketing agency, your content delivery workflow is about to get 10x faster...`,
+      formats: ['Carousel', 'Post'],
+      platforms: ['LinkedIn', 'Facebook'],
+      cta: 'Book a 15-minute engineering walkthrough or start your free agency trial today.'
+    },
+    {
+      pillar: 'Conversion',
+      tag: 'conversion',
+      color: '#ef4444',
+      title: 'Final Day of the Month: Review, Iterate, and Launch Your Next 30-Day Sprint',
+      angle: 'End-of-month conversion push encouraging creators to lock in their upcoming campaign.',
+      hook: `Don't start next month without a plan. Here is how to lock in your next 30 days in 45 minutes...`,
+      formats: ['Post', 'Reel/Shorts'],
+      platforms: ['LinkedIn', 'Instagram', 'YouTube', 'Facebook'],
+      cta: 'Launch your workspace now at postsprint.devpatternlabs.com.'
+    }
   ];
 
-  const calendar = [];
-
-  const hookTemplates = [
-    { p: 0, hook: "Stop making this 1 common mistake with your social media branding...", b1: "Identify the inconsistent bio or header issue", b2: "Show what clean profile architecture looks like", b3: "Give a 10-second fix anyone can apply today", vis: "Direct to camera with screen recording overlay", aud: "Original Voiceover + Soft lo-fi beat", cta: "Comment 'AUDIT' to scan your website for free." },
-    { p: 1, hook: "How we took a client from 0 to 45,000 monthly impressions with zero ad spend.", b1: "Share the before-and-after metrics", b2: "Explain the consistent 30-day script calendar method", b3: "Reveal the primary conversion shortlink", vis: "Split screen: Analytics chart on left, talking head on right", aud: "Upbeat motivational trend", cta: "Save this reel to reuse this publishing framework." },
-    { p: 2, hook: "A quick behind-the-scenes look at how we plan 30 days of content in 45 minutes.", b1: "Open the website readability scanner", b2: "Select the 5 core content pillars", b3: "Schedule directly to Meta, Threads, and YouTube", vis: "Fast-paced workspace desk b-roll + software walkthrough", aud: "Ambient focus sound", cta: "Follow for daily social media workflows." },
-    { p: 3, hook: "Question for creators & business owners: What is your #1 bottleneck right now?", b1: "Is it scripting video ideas?", b2: "Is it inconsistent posting schedules?", b3: "Or is it tracking real revenue clicks?", vis: "Casual creator selfie shot holding coffee / notebook", aud: "Trending acoustic guitar", cta: "Drop your biggest struggle below — replying to all comments!" },
-    { p: 4, hook: "If you need a predictable client acquisition system, stop scrolling.", b1: "Traditional social posting is dead without clear hooks", b2: "Connect official platform APIs for high-trust delivery", b3: "Use branded shortlinks to track real buyer intent", vis: "High-contrast dynamic text cuts with crisp mic audio", aud: "Bold tech corporate beat", cta: "Link in bio to test our AI brand scanner today." }
-  ];
-
-  for (let i = 1; i <= 30; i++) {
-    const tIndex = (i - 1) % hookTemplates.length;
-    const t = hookTemplates[tIndex];
-    const pillarObj = pillars[t.p];
-    
-    calendar.push({
-      day: i,
-      pillar: pillarObj.name,
-      pillarTag: pillarObj.tag,
-      pillarColor: pillarObj.color,
-      hook: `${t.hook.replace('this 1 common mistake', `mistake #${i}`)}`,
-      bullets: [
-        t.b1,
-        t.b2,
-        t.b3
-      ],
-      visualDirection: t.vis,
-      audioFormat: t.aud,
-      cta: t.cta,
-      platforms: ['Instagram', 'YouTube Shorts', 'Threads', 'Facebook']
+  // Map into strict 30 concepts with consecutive day numbers
+  for (let i = 0; i < rawPillarDistributions.length; i++) {
+    const item = rawPillarDistributions[i];
+    const day = i + 1;
+    concepts.push({
+      id: `concept_day_${day}`,
+      day,
+      pillar: item.pillar,
+      pillar_tag: item.tag,
+      pillar_color: item.color,
+      topic_title: item.title,
+      strategic_angle: item.angle,
+      hook_direction: item.hook,
+      recommended_formats: item.formats,
+      target_platforms: item.platforms,
+      cta_direction: item.cta,
+      source_urls: profile.source_urls || [`https://${brand.toLowerCase().replace(/\s+/g, '')}.com`],
+      status: day <= 3 ? 'approved' : 'draft'
     });
   }
 
   return {
-    success: true,
-    domain,
-    brandMatrix: {
-      brandName: domain.split('.')[0].toUpperCase(),
-      readabilityScore: 88,
-      readabilityLevel: 'Clear & High-Converting (Grade 8)',
-      toneOfVoice: 'Authoritative, Professional, Action-Oriented',
-      targetAudience: 'Business Owners, Digital Agencies, Solopreneurs & Creators',
-      coreValueProp: brandSummary || 'Helping modern businesses turn online ideas into consistent customer momentum.',
-      smoProfileScore: 84,
-      bioRecommendation: `🚀 We turn websites into 30-day social client pipelines.\n⚡ AI Brand Audits & Script Calendar Studio\n👇 Get your free 30-day script roadmap:`,
-      keywordTags: ['#SocialMediaMarketing', '#BrandOptimization', '#ContentCalendar', '#VideoHooks', '#AgencyGrowth']
-    },
-    calendar
+    month: new Date().toLocaleString('default', { month: 'long' }),
+    year: new Date().getFullYear(),
+    strategy_overview: `Strategic 30-day concept distribution across 6 content pillars for ${brand}. Designed to build authority, drive organic engagement, and convert attention into qualified pipeline.`,
+    pillars: PILLARS_CONFIG,
+    concepts
+  };
+}
+
+// Generate platform-specific scene-by-scene script from a concept (PRD 5.5)
+function generateScriptForConcept(concept, platform = 'Instagram', format = 'Reel/Shorts') {
+  const isVideo = format.toLowerCase().includes('video') || format.toLowerCase().includes('reel') || format.toLowerCase().includes('shorts');
+  const isCarousel = format.toLowerCase().includes('carousel');
+
+  const hook = concept.hook_direction || `Stop scrolling if you want to scale your business with consistent social strategy...`;
+  const title = concept.topic_title || 'Strategic Social Content Concept';
+  const cta = concept.cta_direction || 'Follow for more actionable strategies.';
+
+  let scenes = [];
+  if (isVideo) {
+    scenes = [
+      {
+        scene_number: 1,
+        duration_seconds: 4,
+        visual_direction: 'Direct-to-camera hook shot. Fast zoom-in with high-contrast text overlay on screen.',
+        voiceover_text: hook,
+        on_screen_text: title.toUpperCase()
+      },
+      {
+        scene_number: 2,
+        duration_seconds: 12,
+        visual_direction: 'B-roll transition: Split screen showing the struggle or bottleneck. Visual graphics highlight problem area.',
+        voiceover_text: `Here is the challenge: ${concept.strategic_angle}. Most people get stuck because they lack a disciplined system.`,
+        on_screen_text: 'THE BOTTLENECK'
+      },
+      {
+        scene_number: 3,
+        duration_seconds: 18,
+        visual_direction: 'Screen recording walkthrough or crisp product demonstration showing the step-by-step resolution.',
+        voiceover_text: `Step one: Audit what already works. Step two: Batch your concepts into clear content pillars. Step three: Automate your multi-platform distribution.`,
+        on_screen_text: '3-STEP FRAMEWORK'
+      },
+      {
+        scene_number: 4,
+        duration_seconds: 6,
+        visual_direction: 'Return to speaker with dynamic lower-third graphic showing account handle and clear arrow pointing down.',
+        voiceover_text: cta,
+        on_screen_text: cta.toUpperCase()
+      }
+    ];
+  } else if (isCarousel) {
+    scenes = [
+      {
+        scene_number: 1,
+        duration_seconds: 0,
+        visual_direction: 'Cover Slide: Bold typography on clean brand background with subtle brand logo in top corner.',
+        voiceover_text: hook,
+        on_screen_text: `SLIDE 1: ${title}`
+      },
+      {
+        scene_number: 2,
+        duration_seconds: 0,
+        visual_direction: 'Slide 2: Visual diagram breaking down the problem vs the optimal solution.',
+        voiceover_text: concept.strategic_angle,
+        on_screen_text: 'SLIDE 2: THE CORE PRINCIPLE'
+      },
+      {
+        scene_number: 3,
+        duration_seconds: 0,
+        visual_direction: 'Slide 3: Actionable checklist or 3 practical bullet points that the audience can implement today.',
+        voiceover_text: 'Key execution steps: Plan in advance, respect platform nuances, and verify official API delivery.',
+        on_screen_text: 'SLIDE 3: ACTION CHECKLIST'
+      },
+      {
+        scene_number: 4,
+        duration_seconds: 0,
+        visual_direction: 'Final Slide: Save & Share prompt with brand mark and clear next step.',
+        voiceover_text: cta,
+        on_screen_text: `SLIDE 4: ${cta}`
+      }
+    ];
+  } else {
+    scenes = [
+      {
+        scene_number: 1,
+        duration_seconds: 0,
+        visual_direction: 'Single high-impact visual: Professional graphic or workspace photo.',
+        voiceover_text: hook,
+        on_screen_text: title
+      }
+    ];
+  }
+
+  const hashtags = [
+    '#SocialMediaStrategy',
+    `#${concept.pillar.replace(/\s+/g, '')}`,
+    '#ContentMarketing',
+    '#AgencyGrowth',
+    '#DPLSocialAI'
+  ];
+
+  const caption = `${hook}\n\n${concept.strategic_angle}\n\nHere is how to execute:\n1. Focus on clear concept intent before writing scripts.\n2. Leverage official platform APIs for high-trust delivery.\n3. Turn real audience attention into measurable pipeline.\n\n👇 ${cta}\n\n${hashtags.join(' ')}`;
+
+  return {
+    concept_id: concept.id,
+    platform,
+    format,
+    hook,
+    scenes,
+    caption,
+    cta,
+    hashtags,
+    media_direction: isVideo ? 'Dynamic 9:16 vertical video with crisp mic audio, punchy b-roll cutaways, and closed captions.' : 'High-resolution 1:1 or 4:5 carousel slides using branded typography (#173b70 and #2563eb).',
+    audio_format: isVideo ? 'Trending ambient lo-fi beat + clean vocal mix (-6dB)' : 'N/A (Visual Post)'
   };
 }
 
 export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const action = body.action || (body.url ? 'brand_audit' : 'chat');
+    const action = body.action || (body.url ? 'business_intelligence' : 'chat');
 
-    // Brand Audit & 30-Day Script Calendar Generation
-    if (action === 'brand_audit' || action === 'audit' || action === 'generate_calendar') {
+    // 1. Business Intelligence Extraction & 30-Day Content Concept Strategy (PRD 5.3 & 5.4)
+    if (action === 'business_intelligence' || action === 'brand_audit' || action === 'crawl' || action === 'generate_calendar') {
       const url = body.url || body.websiteUrl || 'https://devpatternlabs.com';
       const brandSummary = body.brandSummary || '';
 
-      // If Gemini Key is present, attempt live AI analysis with prompt
+      const profile = generateBusinessProfile(url, brandSummary);
+      const plan = generate30DayStrategy(profile);
+
+      // If Gemini API Key is configured, attempt enriched AI strategy
       if (GEMINI_API_KEY) {
         try {
-          const prompt = `You are an elite Social Media Optimization (SMO) strategist and viral script writer.
-Analyze this brand:
+          const prompt = `You are DPL Social AI, an elite SaaS social media strategist for Dev Pattern Labs.
+Analyze this business website:
 URL: ${url}
 Summary: ${brandSummary}
 
-Return a valid JSON object ONLY (no markdown code blocks, just raw JSON) with this exact schema:
+Generate a business profile and a strategic 30-day concept plan across the 6 core pillars:
+1. Educational (8 concepts)
+2. Industry insights (5 concepts)
+3. Product and service awareness (6 concepts)
+4. Trust and credibility (4 concepts)
+5. Engagement (4 concepts)
+6. Conversion (3 concepts)
+Total concepts: 30 (ideas/concepts only, NOT finished posts).
+
+Return valid JSON ONLY with this schema:
 {
-  "brandMatrix": {
-    "brandName": "Brand Name",
-    "readabilityScore": 85,
-    "readabilityLevel": "High Impact",
-    "toneOfVoice": "3 adjectives",
-    "targetAudience": "Target description",
-    "coreValueProp": "1 punchy sentence",
-    "smoProfileScore": 82,
-    "bioRecommendation": "Optimized 3-line Instagram/Threads bio with emojis and CTA",
-    "keywordTags": ["#Tag1", "#Tag2", "#Tag3", "#Tag4", "#Tag5"]
+  "businessProfile": {
+    "business_name": "String",
+    "industry": "String",
+    "products_or_services": ["String"],
+    "target_audience": ["String"],
+    "brand_tone": "String",
+    "core_value_proposition": "String",
+    "suggested_content_pillars": ["Educational", "Industry insights", "Product and service awareness", "Trust and credibility", "Engagement", "Conversion"],
+    "source_urls": ["${url}"]
   },
-  "calendar": [
-    {
-      "day": 1,
-      "pillar": "Educational / Value",
-      "pillarTag": "edu",
-      "hook": "Compelling first 3 seconds hook",
-      "bullets": ["Point 1 to say", "Point 2 to say", "Point 3 to say"],
-      "visualDirection": "Camera and visual description",
-      "audioFormat": "Audio & format suggestion",
-      "cta": "Clear call to action"
-    }
-    // Repeat for 30 days covering Educational, Authority, Behind The Scenes, Community, and Direct Offer
-  ]
+  "plan": {
+    "month": "Current Month",
+    "year": 2026,
+    "strategy_overview": "String",
+    "concepts": [
+      {
+        "id": "concept_day_1",
+        "day": 1,
+        "pillar": "Educational",
+        "pillar_tag": "edu",
+        "topic_title": "String",
+        "strategic_angle": "String",
+        "hook_direction": "String",
+        "recommended_formats": ["Reel/Shorts", "Carousel"],
+        "target_platforms": ["Instagram", "LinkedIn", "YouTube"],
+        "cta_direction": "String"
+      }
+    ]
+  }
 }`;
 
           const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
@@ -128,45 +625,60 @@ Return a valid JSON object ONLY (no markdown code blocks, just raw JSON) with th
             const textResponse = aiData.candidates?.[0]?.content?.parts?.[0]?.text;
             if (textResponse) {
               const parsed = JSON.parse(textResponse);
-              if (parsed.brandMatrix && parsed.calendar && parsed.calendar.length >= 7) {
-                // Ensure 30 days
-                while (parsed.calendar.length < 30) {
-                  const dayNum = parsed.calendar.length + 1;
-                  parsed.calendar.push({
-                    day: dayNum,
-                    pillar: "Educational / Value",
-                    pillarTag: "edu",
-                    hook: `Day ${dayNum}: The strategy smart brands use to convert attention into revenue.`,
-                    bullets: ["Define the core challenge", "Show the simple solution", "Encourage immediate action"],
-                    visualDirection: "Screen share of brand website + talking head",
-                    audioFormat: "Trending sound + clean mic audio",
-                    cta: "Check link in bio for full details."
-                  });
+              if (parsed.businessProfile && parsed.plan && Array.isArray(parsed.plan.concepts) && parsed.plan.concepts.length >= 7) {
+                // Fill up to 30 if needed
+                while (parsed.plan.concepts.length < 30) {
+                  const dayNum = parsed.plan.concepts.length + 1;
+                  parsed.plan.concepts.push(plan.concepts[dayNum - 1]);
                 }
                 return NextResponse.json({
                   success: true,
-                  domain: url.replace(/https?:\/\//i, '').split('/')[0],
-                  brandMatrix: parsed.brandMatrix,
-                  calendar: parsed.calendar
+                  businessProfile: parsed.businessProfile,
+                  plan: {
+                    ...parsed.plan,
+                    pillars: PILLARS_CONFIG
+                  }
                 });
               }
             }
           }
         } catch (aiErr) {
-          console.warn('[Gemini AI Fallback Triggered]', aiErr.message);
+          console.warn('[Gemini AI Extraction Warning]', aiErr.message);
         }
       }
 
-      // Return rich fallback audit
-      const fallbackResult = generateFallbackAudit(url, brandSummary);
-      return NextResponse.json(fallbackResult);
+      return NextResponse.json({
+        success: true,
+        businessProfile: profile,
+        plan
+      });
+    }
+
+    // 2. AI Script Studio Generator (PRD 5.5)
+    if (action === 'generate_script' || action === 'script_studio') {
+      const concept = body.concept || {
+        id: body.concept_id || 'concept_custom',
+        topic_title: body.topic_title || 'Strategic Social Topic',
+        strategic_angle: body.strategic_angle || 'Educate and convert target audience',
+        hook_direction: body.hook_direction || 'Stop scrolling if you want to scale your social media presence...',
+        pillar: body.pillar || 'Educational',
+        cta_direction: body.cta_direction || 'Follow for more actionable frameworks.'
+      };
+      const platform = body.platform || 'Instagram';
+      const format = body.format || 'Reel/Shorts';
+
+      const script = generateScriptForConcept(concept, platform, format);
+      return NextResponse.json({
+        success: true,
+        script
+      });
     }
 
     // Default chat responder
     return NextResponse.json({
       success: true,
-      reply: "Hello! I am PostSprint AI. I can audit your website readability, optimize your social bios, and generate your 30-day video script calendar.",
-      modelUsed: "postsprint-smo-v2"
+      reply: "DPL Social AI by Dev Pattern Labs. Plan. Create. Schedule. Grow. Managing 7 official social platforms with strategic 30-day concept generation and AI Script Studio.",
+      modelUsed: "dpl-social-ai-v1"
     });
   } catch (err) {
     console.error('[API Chat Route Error]', err);

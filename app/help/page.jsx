@@ -9,44 +9,40 @@ export default function HelpPage() {
 
   const faqs = [
     {
-      q: "How do I connect Facebook Pages and Groups to PostSprint?",
-      a: "Navigate to Meta for Developers (developers.facebook.com), create a Business App, add Facebook Login for Business, and configure the OAuth Redirect URI to https://postsprint.devpatternlabs.com/api/social?subpath=callback. Grant pages_show_list, pages_read_engagement, pages_manage_posts, and publish_video. PostSprint automatically exchanges your short-lived token for a 60-day token via Meta's fb_exchange_token endpoint."
+      q: "What is DPL Social AI by Dev Pattern Labs?",
+      a: "DPL Social AI is an AI-powered, multi-tenant social media management SaaS. It understands your business directly from your allowed website DOM and authorized social accounts, generates a strategic 30-day content plan across 6 core pillars, creates platform-specific scripts in AI Script Studio, and manages publishing across 7 major social platforms from one unified dashboard."
     },
     {
-      q: "How do I connect Instagram Professional or Creator accounts?",
-      a: "Ensure your Instagram account is switched to a Professional (Business or Creator) profile in the Instagram mobile app, then link it to your Facebook Page in Meta Business Suite. In your Meta Developer App, add the Instagram Graph API product. Required permissions are instagram_basic, instagram_content_publish, instagram_manage_insights, and instagram_manage_comments."
+      q: "Which 7 social platforms are supported?",
+      a: "DPL Social AI supports: 1) Instagram (Professional accounts - Posts, carousels, Reels, insights); 2) Facebook (Pages - Text, images, videos, insights); 3) LinkedIn (Organization Company Pages - Posts, images, videos, analytics); 4) YouTube (Channels - Video uploads, Shorts, metadata, analytics); 5) TikTok (Authorized accounts - Photo/video publishing, insights); 6) Pinterest (Business accounts - Boards, Pins, analytics); 7) X (Authorized accounts - Text, threads, media, analytics). Personal profiles and unsupported account types are not represented as publishable connections."
     },
     {
-      q: "How do I connect the Meta Threads API?",
-      a: "In Meta for Developers, add the Threads API product to your Business App and add https://postsprint.devpatternlabs.com/api/social?subpath=callback to the redirect URI list. Authorize threads_basic, threads_content_publish, and threads_read_replies. Meta includes a generous rate limit of 250 published threads per rolling 24 hours per account."
+      q: "Why does the 30-day planner generate concepts instead of finished posts?",
+      a: "Per PRD Section 1.3 and 5.4, DPL Social AI follows the 'AI concepts first, full content second' principle. The 30-day planner generates strategic concepts distributed across 6 pillars: Educational (8), Industry insights (5), Product awareness (6), Trust & credibility (4), Engagement (4), and Conversion (3). Full production scripts with scene-by-scene visual direction and voiceover text are generated in the AI Script Studio only when an idea is selected."
     },
     {
-      q: "How do I connect YouTube using Google Cloud Console and YouTube Data API v3?",
-      a: "Open Google Cloud Console (console.cloud.google.com), create project 'PostSprint-Publisher', enable 'YouTube Data API v3', and configure your OAuth consent screen with support email hello@devpatternlabs.com. Create a Web application OAuth Client ID with redirect URI https://postsprint.devpatternlabs.com/api/social?subpath=callback. Scopes: https://www.googleapis.com/auth/youtube.upload and https://www.googleapis.com/auth/youtube.readonly."
+      q: "How does the AI Script Studio work?",
+      a: "When you select any concept, the Script Studio builds a complete production outline tailored to the selected format (Reel/Shorts, Carousel, Long-form Video, or Post/Thread). For videos, it breaks down the first 3-second hook, scene-by-scene timing, visual direction, voiceover script, and on-screen text, along with platform-optimized captions and hashtags."
     },
     {
-      q: "How do I connect WhatsApp Business Cloud API?",
-      a: "Add WhatsApp in Meta for Developers, assign a business phone number, and generate a System User permanent access token with whatsapp_business_management and whatsapp_business_messaging. Configure webhook callback to https://postsprint.devpatternlabs.com/api/social?subpath=webhook. The first 1,000 service conversations every month are 100% free."
+      q: "How do Human Approval Workflows protect our brand?",
+      a: "Publishing defaults to requiring approval. In multi-tenant teams, editors or managers can create and schedule posts, but posts enter a 'Pending Approval' state until an Approver, Admin, or Owner reviews and signs off. This prevents accidental publishes and maintains quality control."
     },
     {
-      q: "Are there platform fees for Facebook, Instagram, Threads, and YouTube?",
-      a: "Meta Graph API (Facebook & Instagram), Meta Threads API, and Google YouTube Data API v3 are 100% FREE ($0.00/month). Meta charges nothing for publishing or insights. Google Cloud provides 10,000 units/day free quota (~6 video uploads/day), and free quota extensions can be requested at $0 cost via audit form."
+      q: "Do I have to share my social media account passwords?",
+      a: "Never. DPL Social AI relies exclusively on official OAuth 2.0 PKCE authentication. You authorize the application through the official platform login screen, and we store securely encrypted access tokens. We will never ask for or store your social media passwords."
     },
     {
-      q: "What does the AI Website & Brand Scanner do?",
-      a: "PostSprint analyzes your website DOM to extract value propositions, tone of voice, target audience, and readability scores. It then formats this into an optimized social bio recommendation and a full 30-day video script calendar with hooks, visual directions, and CTAs."
-    },
-    {
-      q: "How does the Centralized Multi-Platform Inbox work?",
-      a: "PostSprint receives webhooks from connected social platforms and displays incoming comments and direct messages in a single screen. You can reply directly without switching between different native apps."
+      q: "Are there platform fees for connecting social media APIs?",
+      a: "Meta Graph API (Facebook & Instagram), LinkedIn Community Management API, and Google YouTube Data API v3 are 100% free ($0.00/month). Google Cloud includes 10,000 quota units/day (~6 video uploads/day) free. TikTok and Pinterest APIs are free for verified developer apps."
     },
     {
       q: "How do branded shortlinks (/l/:code) work?",
-      a: "PostSprint creates short redirect links with high-speed 302 HTTP status codes, logging timestamp, IP, referrer, and user agent to record real clicks before forwarding visitors to your destination URL."
+      a: "DPL Social AI generates high-speed 302 redirect links directly on your subdomain. Each click logs timestamp, referrer, device, and platform, giving your business real buyer intent attribution without relying on 3rd-party link shorteners."
     },
     {
-      q: "Who do I reach out to for technical engineering support?",
-      a: "For developer console approvals, custom OAuth scopes, or subdomain setup, email our dedicated engineering team directly at hello@devpatternlabs.com. We guarantee a 24-hour response SLA."
+      q: "How do I reach out for direct engineering assistance?",
+      a: "For developer console setups, OAuth consent verification, or subdomain DNS assistance, contact our core engineering team directly at hello@devpatternlabs.com. We guarantee a 24-hour response SLA."
     }
   ];
 
@@ -55,8 +51,8 @@ export default function HelpPage() {
       <header className="site-header">
         <div className="wrap nav-inner">
           <Link href="/" className="brand">
-            <img src="/logo.png" alt="PostSprint" style={{ width: 34, height: 34 }} />
-            <span>post<span>sprint</span></span>
+            <img src="/logo.png" alt="DPL Social AI" style={{ width: 34, height: 34 }} />
+            <span>dpl<span>social ai</span></span>
           </Link>
           <div className="nav-cta">
             <Link href="/dashboard" className="btn btn-primary btn-sm">
@@ -67,51 +63,55 @@ export default function HelpPage() {
       </header>
 
       <main className="wrap" style={{ maxWidth: 840, padding: '48px 0 80px' }}>
-        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#1465f4', marginBottom: 24 }}>
+        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#2563eb', marginBottom: 24 }}>
           <ArrowLeft size={16} /> Back to Homepage
         </Link>
 
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
-          <div className="eyebrow"><span className="dot"></span>HELP &amp; FREQUENTLY ASKED QUESTIONS</div>
-          <h1 style={{ fontSize: 36, margin: '12px 0' }}>Everything You Need to Know</h1>
-          <p style={{ color: '#64748b' }}>Detailed instructions on social media API connections, scopes, platform fees, and developer support.</p>
+          <div className="eyebrow"><span className="dot"></span>KNOWLEDGE BASE &amp; FREQUENTLY ASKED QUESTIONS</div>
+          <h1 style={{ fontSize: 36, margin: '12px 0', color: '#0f172a' }}>Frequently Asked Questions</h1>
+          <p style={{ color: '#64748b' }}>Everything you need to know about DPL Social AI, 7-platform integration, and content strategy.</p>
         </div>
 
-        {/* FAQs */}
-        <div style={{ display: 'grid', gap: 14 }}>
-          {faqs.map((faq, i) => {
-            const isOpen = openIndex === i;
-            return (
-              <div 
-                key={i} 
-                style={{ background: '#ffffff', borderRadius: 16, border: '1px solid #e2e8f0', overflow: 'hidden' }}
+        <div style={{ display: 'grid', gap: 12 }}>
+          {faqs.map((faq, idx) => (
+            <div 
+              key={idx}
+              style={{ background: '#ffffff', borderRadius: 14, border: '1px solid #e2e8f0', overflow: 'hidden' }}
+            >
+              <button 
+                onClick={() => setOpenIndex(openIndex === idx ? -1 : idx)}
+                style={{ 
+                  width: '100%', 
+                  textAlign: 'left', 
+                  padding: '20px 24px', 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center', 
+                  background: 'none', 
+                  border: 'none', 
+                  cursor: 'pointer' 
+                }}
               >
-                <button 
-                  onClick={() => setOpenIndex(isOpen ? -1 : i)}
-                  style={{ width: '100%', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', textAlign: 'left', fontWeight: 800, fontSize: 16, color: '#0f172a' }}
-                >
-                  <span>{faq.q}</span>
-                  {isOpen ? <ChevronUp size={20} color="#1465f4" /> : <ChevronDown size={20} color="#64748b" />}
-                </button>
-                {isOpen && (
-                  <div style={{ padding: '0 24px 22px', fontSize: 14, lineHeight: 1.8, color: '#475569', borderTop: '1px solid #f1f5f9', paddingTop: 14 }}>
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>{faq.q}</span>
+                {openIndex === idx ? <ChevronUp size={18} color="#2563eb" /> : <ChevronDown size={18} color="#94a3b8" />}
+              </button>
+
+              {openIndex === idx && (
+                <div style={{ padding: '0 24px 20px', fontSize: 14, color: '#475569', lineHeight: 1.7, borderTop: '1px solid #f1f5f9', paddingTop: 14 }}>
+                  {faq.a}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
 
         {/* Support Card */}
-        <div style={{ marginTop: 40, background: '#eff6ff', borderRadius: 20, border: '1px solid #bfdbfe', padding: '32px 36px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20 }}>
-          <div>
-            <div className="eyebrow" style={{ fontSize: 10, color: '#1d4ed8' }}>DEDICATED DEVELOPER DESK</div>
-            <h3 style={{ fontSize: 20, color: '#1e3a8a', marginTop: 4 }}>Need Help Connecting Your Accounts?</h3>
-            <p style={{ color: '#1e40af', fontSize: 13, marginTop: 4 }}>
-              Our engineering team responds within 24 hours to assist with developer console setup and subdomain DNS.
-            </p>
-          </div>
+        <div style={{ marginTop: 40, background: '#eff6ff', borderRadius: 18, border: '1px solid #bfdbfe', padding: 32, textAlign: 'center' }}>
+          <h3 style={{ fontSize: 20, color: '#1e40af', margin: '0 0 8px' }}>Still Have Questions?</h3>
+          <p style={{ color: '#1e3a8a', fontSize: 14, margin: '0 0 20px' }}>
+            Our Dev Pattern Labs engineering team is ready to guide your team through official API setup, workspace onboarding, and approval workflows.
+          </p>
           <a href="mailto:hello@devpatternlabs.com" className="btn btn-primary">
             <Mail size={16} /> Contact hello@devpatternlabs.com
           </a>
