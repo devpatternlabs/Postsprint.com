@@ -10,21 +10,21 @@ const SEVEN_PLATFORMS = [
     name: 'Instagram',
     accountType: 'Professional (Creator / Business)',
     capabilities: ['Posts', 'Carousels', 'Reels', 'Insights'],
-    status: 'connected',
-    handle: '@devpatternlabs',
-    avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100&auto=format&fit=crop&q=80',
+    status: 'ready_to_connect',
+    connectUrl: '/api/integrations/meta/connect',
+    handle: 'Not connected',
     color: '#e1306c',
     pricing: 'Free ($0.00/mo) via Meta Graph API',
-    note: 'Requires Professional account linked to Meta Business Suite'
+    note: 'Requires Professional account linked to a Facebook Page in Meta Business Suite'
   },
   {
     id: 'facebook',
     name: 'Facebook',
     accountType: 'Pages',
     capabilities: ['Text', 'Images', 'Videos', 'Insights'],
-    status: 'connected',
-    handle: 'Dev Pattern Labs Official',
-    avatar: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=100&auto=format&fit=crop&q=80',
+    status: 'ready_to_connect',
+    connectUrl: '/api/integrations/meta/connect',
+    handle: 'Not connected',
     color: '#1877f2',
     pricing: 'Free ($0.00/mo) via Meta Graph API',
     note: 'Requires Page admin or editor permissions'
@@ -34,9 +34,9 @@ const SEVEN_PLATFORMS = [
     name: 'LinkedIn',
     accountType: 'Organization (Company Pages)',
     capabilities: ['Posts', 'Images', 'Videos', 'Analytics'],
-    status: 'connected',
-    handle: 'dev-pattern-labs',
-    avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100&auto=format&fit=crop&q=80',
+    status: 'ready_to_connect',
+    connectUrl: '/api/integrations/linkedin/connect',
+    handle: 'Not connected',
     color: '#0a66c2',
     pricing: 'Free ($0.00/mo) via LinkedIn Community Management API',
     note: 'Requires Organization Administrator role'
@@ -46,9 +46,9 @@ const SEVEN_PLATFORMS = [
     name: 'YouTube',
     accountType: 'Channels',
     capabilities: ['Video Uploads', 'Shorts', 'Metadata', 'Analytics'],
-    status: 'connected',
-    handle: 'Dev Pattern Labs Studio',
-    avatar: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=100&auto=format&fit=crop&q=80',
+    status: 'ready_to_connect',
+    connectUrl: '/api/integrations/youtube/connect',
+    handle: 'Not connected',
     color: '#ff0000',
     pricing: 'Free (10,000 units/day) via Google Cloud Console',
     note: 'Supports Long-form and Shorts via YouTube Data API v3'
@@ -59,8 +59,8 @@ const SEVEN_PLATFORMS = [
     accountType: 'Authorized Accounts',
     capabilities: ['Photo / Video Publishing', 'Insights'],
     status: 'ready_to_connect',
-    handle: '@devpatternlabs_ai',
-    avatar: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=100&auto=format&fit=crop&q=80',
+    connectUrl: '/api/integrations/tiktok/connect',
+    handle: 'Not connected',
     color: '#000000',
     pricing: 'Free via TikTok Content Posting API',
     note: 'Requires TikTok Developer Portal app verification'
@@ -71,11 +71,11 @@ const SEVEN_PLATFORMS = [
     accountType: 'Business Accounts',
     capabilities: ['Boards', 'Pins', 'Analytics'],
     status: 'ready_to_connect',
-    handle: 'devpatternlabs',
-    avatar: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=100&auto=format&fit=crop&q=80',
+    connectUrl: '/api/integrations/pinterest/connect',
+    handle: 'Not connected',
     color: '#bd081c',
     pricing: 'Free via Pinterest Developer Platform',
-    note: 'Requires verified Business Account and claim website domain'
+    note: 'Requires verified Business Account and claimed website domain'
   },
   {
     id: 'x',
@@ -83,13 +83,25 @@ const SEVEN_PLATFORMS = [
     accountType: 'Authorized Accounts',
     capabilities: ['Text', 'Threads', 'Media', 'Analytics'],
     status: 'ready_to_connect',
-    handle: '@devpatternlabs',
-    avatar: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=100&auto=format&fit=crop&q=80',
+    connectUrl: '/api/integrations/x/connect',
+    handle: 'Not connected',
     color: '#0f1419',
     pricing: 'Free / Basic Tier via X Developer Portal',
     note: 'Supports single posts and multi-tweet thread publishing'
   }
 ];
+
+function getEnvAvailability() {
+  return {
+    instagram: Boolean((process.env.META_APP_ID || '').trim()),
+    facebook: Boolean((process.env.META_APP_ID || '').trim()),
+    youtube: Boolean((process.env.GOOGLE_CLIENT_ID || '').trim()),
+    linkedin: Boolean((process.env.LINKEDIN_CLIENT_ID || '').trim()),
+    tiktok: Boolean((process.env.TIKTOK_CLIENT_KEY || '').trim()),
+    pinterest: Boolean((process.env.PINTEREST_APP_ID || '').trim()),
+    x: Boolean((process.env.X_CLIENT_ID || '').trim())
+  };
+}
 
 export async function GET(request) {
   try {
@@ -145,18 +157,31 @@ export async function GET(request) {
       });
     }
 
-    // 4. Connected accounts list
+    // 4. Connected accounts list (merges live DB OAuth accounts onto the 7-platform registry)
     if (subpath === 'accounts' || subpath === 'connected') {
+      const envFlags = getEnvAvailability();
+      let dbAccounts = [];
       try {
-        const dbAccounts = await db.getAllConnectedAccounts();
-        if (dbAccounts && dbAccounts.length > 0) {
-          return NextResponse.json({ success: true, accounts: dbAccounts });
-        }
+        dbAccounts = await db.getAllConnectedAccounts();
       } catch (e) {}
+
+      const merged = SEVEN_PLATFORMS.map((p) => {
+        const match = (dbAccounts || []).find(
+          (a) => (a.platform || '').toLowerCase() === p.id && a.status !== 'revoked'
+        );
+        return {
+          ...p,
+          status: match ? 'connected' : 'ready_to_connect',
+          handle: match ? (match.displayName || match.username || match.platform_account_name || p.name) : 'Not connected',
+          avatar: match?.avatarUrl || null,
+          externalId: match?.externalId || null,
+          envConfigured: envFlags[p.id] || false
+        };
+      });
 
       return NextResponse.json({
         success: true,
-        accounts: SEVEN_PLATFORMS
+        accounts: merged
       });
     }
 

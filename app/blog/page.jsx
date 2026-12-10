@@ -56,9 +56,13 @@ export default function BlogPage() {
                 DPL Social AI builds on official platform APIs only. We enforce complete data isolation across multi-tenant workspaces, support human-in-the-loop approval workflows, and never ask users for social account passwords.
               </p>
               <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12, border: '1px solid #e2e8f0', margin: '16px 0' }}>
-                <strong style={{ display: 'block', marginBottom: 8, color: '#173b70' }}>Universal Production Gateway Endpoints:</strong>
-                <div>• Universal OAuth Redirect URI: <code>https://postsprint.devpatternlabs.com/api/social?subpath=callback</code></div>
-                <div>• Inbound Webhook Listener: <code>https://postsprint.devpatternlabs.com/api/social?subpath=webhook</code></div>
+                <strong style={{ display: 'block', marginBottom: 8, color: '#173b70' }}>Production OAuth Callback Endpoints (Per Platform):</strong>
+                <div>• Meta (Instagram &amp; Facebook): <code>https://postsprint.devpatternlabs.com/api/integrations/meta/callback</code></div>
+                <div>• YouTube (Google Cloud): <code>https://postsprint.devpatternlabs.com/api/integrations/youtube/callback</code></div>
+                <div>• LinkedIn Organization: <code>https://postsprint.devpatternlabs.com/api/integrations/linkedin/callback</code></div>
+                <div>• TikTok Content Posting: <code>https://postsprint.devpatternlabs.com/api/integrations/tiktok/callback</code></div>
+                <div>• Pinterest Business: <code>https://postsprint.devpatternlabs.com/api/integrations/pinterest/callback</code></div>
+                <div>• X (OAuth 2.0 PKCE): <code>https://postsprint.devpatternlabs.com/api/integrations/x/callback</code></div>
               </div>
             </section>
 

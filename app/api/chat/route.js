@@ -21,8 +21,121 @@ const PILLARS_CONFIG = [
   { name: 'Conversion', tag: 'conversion', count: 3, color: '#ef4444' }
 ];
 
+// PRD Section 12 Subscription Plan Limits
+const PLAN_LIMITS = {
+  free: {
+    id: 'free',
+    name: 'Free',
+    price: '$0/mo',
+    workspaces: 1,
+    socialAccounts: 1,
+    ideasPerMonth: 10,
+    calendarDaysIncluded: 10,
+    scriptsPerMonth: 5,
+    scheduledPosts: 5,
+    teamMembers: 1,
+    analyticsDays: 7,
+    cadenceNote: '10 strategic concepts/month (every 3rd day across all 6 pillars)'
+  },
+  starter: {
+    id: 'starter',
+    name: 'Starter',
+    price: '$19/mo',
+    workspaces: 1,
+    socialAccounts: 3,
+    ideasPerMonth: 30,
+    calendarDaysIncluded: 30,
+    scriptsPerMonth: 20,
+    scheduledPosts: 30,
+    teamMembers: 1,
+    analyticsDays: 30,
+    cadenceNote: 'Full 30-day daily content calendar across all 6 pillars'
+  },
+  professional: {
+    id: 'professional',
+    name: 'Professional',
+    price: '$49/mo',
+    workspaces: 3,
+    socialAccounts: 10,
+    ideasPerMonth: 150,
+    calendarDaysIncluded: 30,
+    scriptsPerMonth: 100,
+    scheduledPosts: 150,
+    teamMembers: 3,
+    analyticsDays: 90,
+    cadenceNote: 'Full 30-day calendar + multi-platform variations (up to 150 ideas/mo)'
+  },
+  agency: {
+    id: 'agency',
+    name: 'Agency',
+    price: '$99/mo',
+    workspaces: 10,
+    socialAccounts: 30,
+    ideasPerMonth: 500,
+    calendarDaysIncluded: 30,
+    scriptsPerMonth: 300,
+    scheduledPosts: 500,
+    teamMembers: 10,
+    analyticsDays: 180,
+    cadenceNote: 'Unlimited client 30-day calendars + white-label export (up to 500 ideas/mo)'
+  }
+};
+
+function getPlanConfig(planKey = 'starter') {
+  const normalized = String(planKey || 'starter').toLowerCase().trim();
+  if (normalized === 'creator_pro') return PLAN_LIMITS.professional;
+  if (normalized === 'agency_scale') return PLAN_LIMITS.agency;
+  return PLAN_LIMITS[normalized] || PLAN_LIMITS.starter;
+}
+
+// SSRF-safe public website metadata crawl (PRD Section 13.2)
+async function crawlWebsiteMetadata(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    const host = parsed.hostname.toLowerCase();
+    // Block localhost, private IPs, and cloud metadata endpoints
+    if (
+      host === 'localhost' ||
+      host.startsWith('127.') ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host === '169.254.169.254' ||
+      /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host) ||
+      host.endsWith('.local')
+    ) {
+      return null;
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(parsed.toString(), {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: { 'User-Agent': 'DPLSocialAI-Bot/1.0 (+https://postsprint.devpatternlabs.com)' }
+    });
+    clearTimeout(timeout);
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 120000);
+    const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const descMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i)
+      || html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i);
+    const h1Match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    const strip = (s) => (s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+    return {
+      title: strip(titleMatch?.[1]),
+      description: strip(descMatch?.[1]),
+      h1: strip(h1Match?.[1])
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
 // Fallback business intelligence extraction
-function generateBusinessProfile(url = 'https://devpatternlabs.com', brandSummary = '') {
+function generateBusinessProfile(url = 'https://devpatternlabs.com', brandSummary = '', crawledMeta = null) {
   let hostname = 'devpatternlabs.com';
   try {
     hostname = new URL(url.startsWith('http') ? url : `https://${url}`).hostname;
@@ -31,10 +144,15 @@ function generateBusinessProfile(url = 'https://devpatternlabs.com', brandSummar
   }
 
   const baseName = hostname.split('.')[0];
-  const brandName = baseName ? (baseName.charAt(0).toUpperCase() + baseName.slice(1)) : 'DevPatternLabs';
+  const fallbackName = baseName ? (baseName.charAt(0).toUpperCase() + baseName.slice(1)) : 'DevPatternLabs';
+  const brandName = crawledMeta?.title
+    ? crawledMeta.title.split(/[|\-–—]/)[0].trim().slice(0, 48)
+    : (fallbackName === 'Devpatternlabs' ? 'Dev Pattern Labs' : fallbackName);
+
+  const detectedDesc = crawledMeta?.description || crawledMeta?.h1 || '';
 
   return {
-    business_name: brandName === 'Devpatternlabs' ? 'Dev Pattern Labs' : brandName,
+    business_name: brandName,
     industry: 'Software Engineering & AI Social SaaS',
     products_or_services: [
       'Full-Stack Cloud & Web Solutions',
@@ -49,7 +167,8 @@ function generateBusinessProfile(url = 'https://devpatternlabs.com', brandSummar
       'B2B Founders & Marketing Teams'
     ],
     brand_tone: 'Authoritative, Practical, Strategic, Visionary',
-    core_value_proposition: brandSummary || 'Helping modern businesses turn online ideas and code into consistent social client momentum.',
+    core_value_proposition: detectedDesc || brandSummary || 'Helping modern businesses turn online ideas and code into consistent social client momentum.',
+    crawled_live: Boolean(crawledMeta),
     suggested_content_pillars: PILLARS_CONFIG.map(p => p.name),
     source_urls: [
       `https://${hostname}`,
@@ -547,18 +666,85 @@ function generateScriptForConcept(concept, platform = 'Instagram', format = 'Ree
   };
 }
 
+// Map concepts onto calendar dates and apply subscription plan entitlements (PRD Section 12)
+function applyPlanToStrategy(basePlan, subscriptionPlanKey = 'starter', targetMonth = null, targetYear = null) {
+  const planConfig = getPlanConfig(subscriptionPlanKey);
+  const now = new Date();
+  const year = Number(targetYear) || now.getFullYear();
+  const monthIndex = targetMonth ? Math.max(0, Math.min(11, Number(targetMonth) - 1)) : now.getMonth();
+  const monthName = new Date(year, monthIndex, 1).toLocaleString('en-US', { month: 'long' });
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+  const allConcepts = Array.isArray(basePlan?.concepts) ? basePlan.concepts : [];
+  let selectedConcepts = [];
+
+  if (planConfig.id === 'free') {
+    // Free Plan: 10 AI ideas/month balanced across all 6 pillars & spaced evenly on the monthly calendar
+    const freeIndices = [0, 1, 8, 9, 13, 14, 19, 23, 24, 27]; // 2 Edu, 2 Industry, 2 Awareness, 1 Trust, 2 Engagement, 1 Conversion
+    const freeDays = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28];
+    selectedConcepts = freeIndices.map((idx, pos) => {
+      const src = allConcepts[idx] || allConcepts[pos % allConcepts.length];
+      const calDay = Math.min(freeDays[pos], daysInMonth);
+      const isoDate = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(calDay).padStart(2, '0')}`;
+      return {
+        ...src,
+        id: `concept_day_${calDay}`,
+        day: calDay,
+        scheduled_date: isoDate,
+        target_platforms: [src.target_platforms?.[0] || 'Instagram'] // Free plan: 1 connected account
+      };
+    });
+  } else {
+    // Starter / Professional / Agency: Full 30-day calendar (capped to daysInMonth or 30)
+    const totalDays = Math.min(30, allConcepts.length);
+    selectedConcepts = allConcepts.slice(0, totalDays).map((c, idx) => {
+      const calDay = Math.min(idx + 1, daysInMonth);
+      const isoDate = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(calDay).padStart(2, '0')}`;
+      return {
+        ...c,
+        day: calDay,
+        scheduled_date: isoDate,
+        target_platforms: planConfig.id === 'starter'
+          ? (c.target_platforms || ['Instagram', 'Facebook', 'LinkedIn']).slice(0, 3)
+          : c.target_platforms
+      };
+    });
+  }
+
+  // Recompute pillar counts dynamically for the active plan
+  const pillarCounts = PILLARS_CONFIG.map(p => ({
+    ...p,
+    count: selectedConcepts.filter(c => c.pillar === p.name).length
+  }));
+
+  return {
+    ...basePlan,
+    month: monthName,
+    monthNumber: monthIndex + 1,
+    year,
+    daysInMonth,
+    subscriptionPlan: planConfig,
+    pillars: pillarCounts,
+    concepts: selectedConcepts
+  };
+}
+
 export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
     const action = body.action || (body.url ? 'business_intelligence' : 'chat');
 
-    // 1. Business Intelligence Extraction & 30-Day Content Concept Strategy (PRD 5.3 & 5.4)
+    // 1. Business Intelligence Extraction & Plan-Based 30-Day Content Calendar Strategy (PRD 5.3, 5.4 & 12)
     if (action === 'business_intelligence' || action === 'brand_audit' || action === 'crawl' || action === 'generate_calendar') {
       const url = body.url || body.websiteUrl || 'https://devpatternlabs.com';
       const brandSummary = body.brandSummary || '';
+      const subscriptionPlan = body.subscriptionPlan || body.plan || 'starter';
+      const targetMonth = body.month || null;
+      const targetYear = body.year || null;
 
-      const profile = generateBusinessProfile(url, brandSummary);
-      const plan = generate30DayStrategy(profile);
+      const crawledMeta = await crawlWebsiteMetadata(url);
+      const profile = generateBusinessProfile(url, brandSummary, crawledMeta);
+      const rawPlan = generate30DayStrategy(profile);
 
       // If Gemini API Key is configured, attempt enriched AI strategy
       if (GEMINI_API_KEY) {
@@ -566,6 +752,8 @@ export async function POST(request) {
           const prompt = `You are DPL Social AI, an elite SaaS social media strategist for Dev Pattern Labs.
 Analyze this business website:
 URL: ${url}
+Detected Website Title: ${crawledMeta?.title || 'N/A'}
+Detected Website Description: ${crawledMeta?.description || 'N/A'}
 Summary: ${brandSummary}
 
 Generate a business profile and a strategic 30-day concept plan across the 6 core pillars:
@@ -626,18 +814,20 @@ Return valid JSON ONLY with this schema:
             if (textResponse) {
               const parsed = JSON.parse(textResponse);
               if (parsed.businessProfile && parsed.plan && Array.isArray(parsed.plan.concepts) && parsed.plan.concepts.length >= 7) {
-                // Fill up to 30 if needed
                 while (parsed.plan.concepts.length < 30) {
                   const dayNum = parsed.plan.concepts.length + 1;
-                  parsed.plan.concepts.push(plan.concepts[dayNum - 1]);
+                  parsed.plan.concepts.push(rawPlan.concepts[dayNum - 1]);
                 }
+                const finalPlan = applyPlanToStrategy(
+                  { ...parsed.plan, pillars: PILLARS_CONFIG },
+                  subscriptionPlan,
+                  targetMonth,
+                  targetYear
+                );
                 return NextResponse.json({
                   success: true,
-                  businessProfile: parsed.businessProfile,
-                  plan: {
-                    ...parsed.plan,
-                    pillars: PILLARS_CONFIG
-                  }
+                  businessProfile: { ...parsed.businessProfile, crawled_live: Boolean(crawledMeta) },
+                  plan: finalPlan
                 });
               }
             }
@@ -647,10 +837,11 @@ Return valid JSON ONLY with this schema:
         }
       }
 
+      const finalPlan = applyPlanToStrategy(rawPlan, subscriptionPlan, targetMonth, targetYear);
       return NextResponse.json({
         success: true,
         businessProfile: profile,
-        plan
+        plan: finalPlan
       });
     }
 

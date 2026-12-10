@@ -36,12 +36,17 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
-  // Business Intelligence & Strategy state
+  // Business Intelligence & Plan-Based Strategy state
   const [siteUrl, setSiteUrl] = useState('https://devpatternlabs.com');
   const [siteSummary, setSiteSummary] = useState('Full-stack software engineering and multi-platform AI social automation SaaS');
+  const [subscriptionPlan, setSubscriptionPlan] = useState('starter'); // 'free' | 'starter' | 'professional' | 'agency'
+  const [targetMonth, setTargetMonth] = useState(new Date().getMonth() + 1);
+  const [targetYear, setTargetYear] = useState(new Date().getFullYear());
+  const [plannerView, setPlannerView] = useState('calendar'); // 'calendar' | 'cards'
   const [isLoadingStrategy, setIsLoadingStrategy] = useState(false);
   const [businessProfile, setBusinessProfile] = useState(null);
   const [planData, setPlanData] = useState(null);
+  const [oauthBanner, setOauthBanner] = useState(null);
 
   // Script Studio state (PRD 5.5)
   const [selectedConcept, setSelectedConcept] = useState(null);
@@ -104,28 +109,54 @@ export default function DashboardPage() {
   const [newLinkTitle, setNewLinkTitle] = useState('');
   const [isCreatingLink, setIsCreatingLink] = useState(false);
 
-  // Channels state (The 7 platforms)
+  // Channels state (The 7 platforms - synced from /api/social?subpath=accounts)
   const [channels, setChannels] = useState([
-    { id: 'instagram', name: 'Instagram', type: 'Professional', handle: '@devpatternlabs', status: 'connected', color: '#e1306c', capabilities: ['Posts', 'Carousels', 'Reels', 'Insights'] },
-    { id: 'facebook', name: 'Facebook', type: 'Pages', handle: 'Dev Pattern Labs Official', status: 'connected', color: '#1877f2', capabilities: ['Text', 'Images', 'Videos', 'Insights'] },
-    { id: 'linkedin', name: 'LinkedIn', type: 'Organization', handle: 'dev-pattern-labs', status: 'connected', color: '#0a66c2', capabilities: ['Posts', 'Images', 'Videos', 'Analytics'] },
-    { id: 'youtube', name: 'YouTube', type: 'Channels', handle: 'Dev Pattern Labs Studio', status: 'connected', color: '#ff0000', capabilities: ['Video Uploads', 'Shorts', 'Metadata', 'Analytics'] },
-    { id: 'tiktok', name: 'TikTok', type: 'Authorized', handle: '@devpatternlabs_ai', status: 'ready_to_connect', color: '#000000', capabilities: ['Photo / Video Publishing', 'Insights'] },
-    { id: 'pinterest', name: 'Pinterest', type: 'Business', handle: 'devpatternlabs', status: 'ready_to_connect', color: '#bd081c', capabilities: ['Boards', 'Pins', 'Analytics'] },
-    { id: 'x', name: 'X', type: 'Authorized', handle: '@devpatternlabs', status: 'ready_to_connect', color: '#0f1419', capabilities: ['Text', 'Threads', 'Media', 'Analytics'] }
+    { id: 'instagram', name: 'Instagram', accountType: 'Professional (Creator / Business)', handle: 'Not connected', status: 'ready_to_connect', connectUrl: '/api/integrations/meta/connect', color: '#e1306c', capabilities: ['Posts', 'Carousels', 'Reels', 'Insights'] },
+    { id: 'facebook', name: 'Facebook', accountType: 'Pages', handle: 'Not connected', status: 'ready_to_connect', connectUrl: '/api/integrations/meta/connect', color: '#1877f2', capabilities: ['Text', 'Images', 'Videos', 'Insights'] },
+    { id: 'linkedin', name: 'LinkedIn', accountType: 'Organization (Company Pages)', handle: 'Not connected', status: 'ready_to_connect', connectUrl: '/api/integrations/linkedin/connect', color: '#0a66c2', capabilities: ['Posts', 'Images', 'Videos', 'Analytics'] },
+    { id: 'youtube', name: 'YouTube', accountType: 'Channels', handle: 'Not connected', status: 'ready_to_connect', connectUrl: '/api/integrations/youtube/connect', color: '#ff0000', capabilities: ['Video Uploads', 'Shorts', 'Metadata', 'Analytics'] },
+    { id: 'tiktok', name: 'TikTok', accountType: 'Authorized Accounts', handle: 'Not connected', status: 'ready_to_connect', connectUrl: '/api/integrations/tiktok/connect', color: '#000000', capabilities: ['Photo / Video Publishing', 'Insights'] },
+    { id: 'pinterest', name: 'Pinterest', accountType: 'Business Accounts', handle: 'Not connected', status: 'ready_to_connect', connectUrl: '/api/integrations/pinterest/connect', color: '#bd081c', capabilities: ['Boards', 'Pins', 'Analytics'] },
+    { id: 'x', name: 'X (formerly Twitter)', accountType: 'Authorized Accounts', handle: 'Not connected', status: 'ready_to_connect', connectUrl: '/api/integrations/x/connect', color: '#0f1419', capabilities: ['Text', 'Threads', 'Media', 'Analytics'] }
   ]);
 
   // Analytics state
   const [analyticsData, setAnalyticsData] = useState(null);
 
-  // Initial load
+  // Initial load + OAuth callback query param handling
   useEffect(() => {
-    loadStrategy(siteUrl, siteSummary);
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const tabParam = sp.get('tab');
+      if (tabParam) setActiveTab(tabParam);
+      if (sp.get('oauth_connected')) {
+        setOauthBanner({ type: 'success', text: `Successfully connected ${sp.get('oauth_connected').toUpperCase()} via official OAuth 2.0!` });
+      } else if (sp.get('oauth_setup')) {
+        const plat = sp.get('oauth_setup').toUpperCase();
+        setOauthBanner({ type: 'info', text: `${plat} Developer App credentials are not yet set in Netlify Environment Variables. Configure the client credentials below to enable 1-click OAuth.` });
+      } else if (sp.get('oauth_error')) {
+        setOauthBanner({ type: 'error', text: `OAuth error: ${sp.get('oauth_error')}` });
+      }
+    }
+    loadStrategy(siteUrl, siteSummary, subscriptionPlan, targetMonth, targetYear);
+    loadAccounts();
     loadAnalytics();
     loadInbox();
   }, []);
 
-  const loadStrategy = async (url, summary) => {
+  const loadAccounts = async () => {
+    try {
+      const res = await fetch('/api/social?subpath=accounts');
+      const data = await res.json();
+      if (data.success && Array.isArray(data.accounts)) {
+        setChannels(data.accounts);
+      }
+    } catch (err) {
+      console.error('Accounts load error:', err);
+    }
+  };
+
+  const loadStrategy = async (url, summary, planKey = subscriptionPlan, month = targetMonth, year = targetYear) => {
     setIsLoadingStrategy(true);
     try {
       const res = await fetch('/api/chat', {
@@ -134,14 +165,17 @@ export default function DashboardPage() {
         body: JSON.stringify({
           action: 'business_intelligence',
           url,
-          brandSummary: summary
+          brandSummary: summary,
+          subscriptionPlan: planKey,
+          month,
+          year
         })
       });
       const data = await res.json();
       if (data.success) {
         setBusinessProfile(data.businessProfile);
         setPlanData(data.plan);
-        if (data.plan?.concepts?.length > 0 && !selectedConcept) {
+        if (data.plan?.concepts?.length > 0) {
           const first = data.plan.concepts[0];
           setSelectedConcept(first);
           loadScriptForConcept(first, studioPlatform, studioFormat);
@@ -377,145 +411,309 @@ export default function DashboardPage() {
         </div>
 
         {/* ========================================================================= */}
-        {/* TAB 1: 30-DAY STRATEGY PLANNER (PRD 5.4)                                  */}
+        {/* TAB 1: PLAN-BASED 30-DAY CONTENT CALENDAR & STRATEGY PLANNER (PRD 5.4/12) */}
         {/* ========================================================================= */}
-        {activeTab === 'planner' && (
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
-              <div>
-                <h2 style={{ fontSize: 24, margin: '0 0 4px', color: '#0f172a' }}>
-                  Strategic 30-Day Content Concept Planner
-                </h2>
-                <p style={{ margin: 0, color: '#64748b', fontSize: 13 }}>
-                  30 focused concepts distributed across 6 proven content pillars. Select any idea to generate scene-by-scene scripts in AI Script Studio.
-                </p>
-              </div>
+        {activeTab === 'planner' && (() => {
+          const activePlanInfo = planData?.subscriptionPlan || {
+            id: subscriptionPlan,
+            name: subscriptionPlan.charAt(0).toUpperCase() + subscriptionPlan.slice(1),
+            ideasPerMonth: subscriptionPlan === 'free' ? 10 : (subscriptionPlan === 'starter' ? 30 : (subscriptionPlan === 'professional' ? 150 : 500)),
+            scriptsPerMonth: subscriptionPlan === 'free' ? 5 : (subscriptionPlan === 'starter' ? 20 : (subscriptionPlan === 'professional' ? 100 : 300)),
+            scheduledPosts: subscriptionPlan === 'free' ? 5 : (subscriptionPlan === 'starter' ? 30 : (subscriptionPlan === 'professional' ? 150 : 500)),
+            socialAccounts: subscriptionPlan === 'free' ? 1 : (subscriptionPlan === 'starter' ? 3 : (subscriptionPlan === 'professional' ? 10 : 30)),
+            cadenceNote: subscriptionPlan === 'free' ? '10 strategic concepts/month (every 3rd day across 6 pillars)' : 'Full 30-day daily content calendar across all 6 pillars'
+          };
 
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <div style={{ position: 'relative' }}>
-                  <Search size={15} color="#94a3b8" style={{ position: 'absolute', left: 10, top: 10 }} />
-                  <input 
-                    type="text"
-                    placeholder="Search 30 concepts..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    style={{ padding: '7px 12px 7px 32px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, background: '#fff' }}
-                  />
+          const daysInMonth = planData?.daysInMonth || new Date(targetYear, targetMonth, 0).getDate();
+          const firstWeekday = new Date(targetYear, targetMonth - 1, 1).getDay(); // 0=Sun..6=Sat
+          const calendarSlots = [];
+          for (let pad = 0; pad < firstWeekday; pad++) calendarSlots.push(null);
+          for (let d = 1; d <= daysInMonth; d++) {
+            const conceptForDay = filteredConcepts.find(c => Number(c.day) === d) || null;
+            calendarSlots.push({ day: d, concept: conceptForDay });
+          }
+
+          return (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
+                <div>
+                  <h2 style={{ fontSize: 24, margin: '0 0 4px', color: '#0f172a' }}>
+                    Plan-Based Content Calendar &amp; Strategy Planner
+                  </h2>
+                  <p style={{ margin: 0, color: '#64748b', fontSize: 13 }}>
+                    Calendar generation adapts to your selected subscription tier and maps concepts across all 6 content pillars.
+                  </p>
                 </div>
-                <button 
-                  onClick={() => loadStrategy(siteUrl, siteSummary)} 
-                  disabled={isLoadingStrategy}
-                  className="btn btn-outline btn-sm"
-                >
-                  <RefreshCw size={14} className={isLoadingStrategy ? 'spin' : ''} /> Regenerate
-                </button>
+
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div style={{ position: 'relative' }}>
+                    <Search size={15} color="#94a3b8" style={{ position: 'absolute', left: 10, top: 10 }} />
+                    <input 
+                      type="text"
+                      placeholder="Search concepts..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      style={{ padding: '7px 12px 7px 32px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, background: '#fff' }}
+                    />
+                  </div>
+                  <button 
+                    onClick={() => loadStrategy(siteUrl, siteSummary, subscriptionPlan, targetMonth, targetYear)} 
+                    disabled={isLoadingStrategy}
+                    className="btn btn-primary btn-sm"
+                  >
+                    <RefreshCw size={14} className={isLoadingStrategy ? 'spin' : ''} /> Generate Plan Calendar
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {/* Pillar Filter Pills */}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
-              <button 
-                onClick={() => setSelectedPillar('all')}
-                className={`filter-pill ${selectedPillar === 'all' ? 'active' : ''}`}
-              >
-                All Concepts (30)
-              </button>
-              {(planData?.pillars || []).map((p, idx) => (
-                <button 
-                  key={idx}
-                  onClick={() => setSelectedPillar(p.name)}
-                  className={`filter-pill ${selectedPillar === p.name ? 'active' : ''}`}
-                  style={{ borderLeft: `3px solid ${p.color}` }}
-                >
-                  {p.name} ({p.count})
-                </button>
-              ))}
-            </div>
-
-            {/* 30-Day Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 16 }}>
-              {filteredConcepts.map((concept) => (
-                <div 
-                  key={concept.id}
-                  style={{ 
-                    background: '#ffffff', 
-                    borderRadius: 14, 
-                    border: '1px solid #e2e8f0', 
-                    padding: '18px 20px', 
-                    display: 'flex', 
-                    flexDirection: 'column', 
-                    justifyContent: 'space-between',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                    transition: 'all 0.2s ease'
-                  }}
-                >
+              {/* Subscription Plan & Month/View Bar (PRD Section 12) */}
+              <div style={{ background: '#ffffff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '14px 18px', marginBottom: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
+                <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
                   <div>
-                    {/* Header Row */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <span className="badge" style={{ fontSize: 11, background: `${concept.pillar_color}15`, color: concept.pillar_color, fontWeight: 700 }}>
-                        Day {concept.day} · {concept.pillar}
-                      </span>
-                      <span className="badge" style={{ fontSize: 10, background: concept.status === 'approved' ? '#dcfce7' : '#f1f5f9', color: concept.status === 'approved' ? '#166534' : '#64748b' }}>
-                        {concept.status.toUpperCase()}
-                      </span>
-                    </div>
+                    <label style={{ display: 'block', fontSize: 10, fontWeight: 800, color: '#64748b', marginBottom: 3 }}>ACTIVE SUBSCRIPTION PLAN</label>
+                    <select
+                      value={subscriptionPlan}
+                      onChange={(e) => {
+                        const nextPlan = e.target.value;
+                        setSubscriptionPlan(nextPlan);
+                        loadStrategy(siteUrl, siteSummary, nextPlan, targetMonth, targetYear);
+                      }}
+                      style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid #2563eb', fontSize: 13, fontWeight: 700, color: '#173b70', background: '#eff6ff' }}
+                    >
+                      <option value="free">Free ($0/mo) — 10 Ideas / Month</option>
+                      <option value="starter">Starter ($19/mo) — 30 Ideas / Month</option>
+                      <option value="professional">Professional ($49/mo) — 150 Ideas / Month</option>
+                      <option value="agency">Agency ($99/mo) — 500 Ideas / Month</option>
+                    </select>
+                  </div>
 
-                    {/* Topic Title */}
-                    <h3 style={{ fontSize: 16, lineHeight: 1.4, margin: '0 0 8px', color: '#0f172a' }}>
-                      {concept.topic_title}
-                    </h3>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 10, fontWeight: 800, color: '#64748b', marginBottom: 3 }}>TARGET MONTH</label>
+                    <select
+                      value={targetMonth}
+                      onChange={(e) => {
+                        const nextM = Number(e.target.value);
+                        setTargetMonth(nextM);
+                        loadStrategy(siteUrl, siteSummary, subscriptionPlan, nextM, targetYear);
+                      }}
+                      style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, fontWeight: 600, background: '#fff' }}
+                    >
+                      {['January','February','March','April','May','June','July','August','September','October','November','December'].map((mName, idx) => (
+                        <option key={idx} value={idx + 1}>{mName} {targetYear}</option>
+                      ))}
+                    </select>
+                  </div>
 
-                    {/* Hook Direction */}
-                    <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 12 }}>
-                      <div style={{ fontSize: 10, fontWeight: 800, color: '#2563eb', marginBottom: 2 }}>OPENING HOOK DIRECTION:</div>
-                      <div style={{ fontSize: 12, color: '#334155', fontStyle: 'italic', lineHeight: 1.4 }}>
-                        "{concept.hook_direction}"
+                  <div style={{ display: 'flex', gap: 12, fontSize: 12, color: '#475569', paddingLeft: 8, borderLeft: '1px solid #e2e8f0' }}>
+                    <span><strong>{planData?.concepts?.length || activePlanInfo.ideasPerMonth}</strong> Calendar Days</span>
+                    <span><strong>{activePlanInfo.scriptsPerMonth}</strong> Scripts/mo</span>
+                    <span><strong>{activePlanInfo.socialAccounts}</strong> Account Limit</span>
+                  </div>
+                </div>
+
+                {/* View Mode Toggle */}
+                <div style={{ display: 'flex', gap: 6, background: '#f1f5f9', padding: 4, borderRadius: 10 }}>
+                  <button
+                    onClick={() => setPlannerView('calendar')}
+                    className={`btn btn-sm ${plannerView === 'calendar' ? 'btn-primary' : ''}`}
+                    style={{ fontSize: 12, padding: '6px 12px' }}
+                  >
+                    <Calendar size={14} /> Monthly Calendar
+                  </button>
+                  <button
+                    onClick={() => setPlannerView('cards')}
+                    className={`btn btn-sm ${plannerView === 'cards' ? 'btn-primary' : ''}`}
+                    style={{ fontSize: 12, padding: '6px 12px' }}
+                  >
+                    <Layers size={14} /> Concept Cards
+                  </button>
+                </div>
+              </div>
+
+              {/* Plan Cadence Info */}
+              <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 10, padding: '10px 14px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: '#1e3a8a', flexWrap: 'wrap', gap: 8 }}>
+                <span>
+                  <strong>{activePlanInfo.name} Plan Cadence:</strong> {activePlanInfo.cadenceNote}
+                </span>
+                <span>
+                  Showing <strong>{filteredConcepts.length}</strong> scheduled concepts for <strong>{planData?.month || ''} {targetYear}</strong>
+                </span>
+              </div>
+
+              {/* Pillar Filter Pills */}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
+                <button 
+                  onClick={() => setSelectedPillar('all')}
+                  className={`filter-pill ${selectedPillar === 'all' ? 'active' : ''}`}
+                >
+                  All Concepts ({planData?.concepts?.length || 0})
+                </button>
+                {(planData?.pillars || []).map((p, idx) => (
+                  <button 
+                    key={idx}
+                    onClick={() => setSelectedPillar(p.name)}
+                    className={`filter-pill ${selectedPillar === p.name ? 'active' : ''}`}
+                    style={{ borderLeft: `3px solid ${p.color}` }}
+                  >
+                    {p.name} ({p.count})
+                  </button>
+                ))}
+              </div>
+
+              {/* VIEW A: MONTHLY CALENDAR GRID (Sun - Sat) */}
+              {plannerView === 'calendar' && (
+                <div style={{ background: '#ffffff', borderRadius: 16, border: '1px solid #e2e8f0', padding: 16, overflowX: 'auto' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(135px, 1fr))', gap: 8, marginBottom: 8 }}>
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((dName) => (
+                      <div key={dName} style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textAlign: 'center', padding: '6px 0', textTransform: 'uppercase' }}>
+                        {dName}
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(135px, 1fr))', gap: 8 }}>
+                    {calendarSlots.map((slot, idx) => {
+                      if (!slot) {
+                        return <div key={`empty_${idx}`} style={{ minHeight: 118, background: '#f8fafc', borderRadius: 10, border: '1px dashed #e2e8f0' }} />;
+                      }
+                      const c = slot.concept;
+                      return (
+                        <div
+                          key={slot.day}
+                          style={{
+                            minHeight: 118,
+                            background: c ? '#ffffff' : '#f8fafc',
+                            borderRadius: 10,
+                            border: c ? `1px solid ${c.pillar_color}45` : '1px solid #e2e8f0',
+                            borderTop: c ? `3px solid ${c.pillar_color}` : '1px solid #e2e8f0',
+                            padding: '8px 10px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between'
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                            <span style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>{slot.day}</span>
+                            {c && (
+                              <span style={{ fontSize: 9, fontWeight: 800, color: c.pillar_color, background: `${c.pillar_color}15`, padding: '2px 6px', borderRadius: 999 }}>
+                                {c.pillar.split(' ')[0]}
+                              </span>
+                            )}
+                          </div>
+
+                          {c ? (
+                            <>
+                              <div style={{ fontSize: 11, fontWeight: 700, color: '#1e293b', lineHeight: 1.35, marginBottom: 6 }}>
+                                {c.topic_title.length > 52 ? c.topic_title.slice(0, 52) + '...' : c.topic_title}
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                                <span style={{ fontSize: 9, color: '#64748b' }}>
+                                  {(c.target_platforms || []).slice(0, 2).join(', ')}
+                                </span>
+                                <button
+                                  onClick={() => {
+                                    setSelectedConcept(c);
+                                    loadScriptForConcept(c, studioPlatform, studioFormat);
+                                    setActiveTab('studio');
+                                  }}
+                                  style={{ fontSize: 10, fontWeight: 700, color: '#2563eb', background: '#eff6ff', padding: '3px 7px', borderRadius: 6, border: '1px solid #bfdbfe', cursor: 'pointer' }}
+                                >
+                                  Script →
+                                </button>
+                              </div>
+                            </>
+                          ) : (
+                            <div style={{ fontSize: 10, color: '#94a3b8', fontStyle: 'italic', marginTop: 'auto' }}>
+                              {subscriptionPlan === 'free' ? 'Upgrade to Starter for daily slots' : 'No post matching filter'}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW B: CONCEPT CARDS GRID */}
+              {plannerView === 'cards' && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 16 }}>
+                  {filteredConcepts.map((concept) => (
+                    <div 
+                      key={concept.id}
+                      style={{ 
+                        background: '#ffffff', 
+                        borderRadius: 14, 
+                        border: '1px solid #e2e8f0', 
+                        padding: '18px 20px', 
+                        display: 'flex', 
+                        flexDirection: 'column', 
+                        justifyContent: 'space-between',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                        transition: 'all 0.2s ease'
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                          <span className="badge" style={{ fontSize: 11, background: `${concept.pillar_color}15`, color: concept.pillar_color, fontWeight: 700 }}>
+                            {concept.scheduled_date || `Day ${concept.day}`} · {concept.pillar}
+                          </span>
+                          <span className="badge" style={{ fontSize: 10, background: concept.status === 'approved' ? '#dcfce7' : '#f1f5f9', color: concept.status === 'approved' ? '#166534' : '#64748b' }}>
+                            {concept.status.toUpperCase()}
+                          </span>
+                        </div>
+
+                        <h3 style={{ fontSize: 16, lineHeight: 1.4, margin: '0 0 8px', color: '#0f172a' }}>
+                          {concept.topic_title}
+                        </h3>
+
+                        <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 12 }}>
+                          <div style={{ fontSize: 10, fontWeight: 800, color: '#2563eb', marginBottom: 2 }}>OPENING HOOK DIRECTION:</div>
+                          <div style={{ fontSize: 12, color: '#334155', fontStyle: 'italic', lineHeight: 1.4 }}>
+                            "{concept.hook_direction}"
+                          </div>
+                        </div>
+
+                        <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.5, marginBottom: 12 }}>
+                          <strong>Strategic Angle:</strong> {concept.strategic_angle}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#64748b', borderTop: '1px solid #f1f5f9', paddingTop: 10, marginBottom: 12 }}>
+                          <span><strong>Format:</strong> {concept.recommended_formats?.join(', ')}</span>
+                          <span><strong>CTA:</strong> {concept.cta_direction}</span>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button 
+                            onClick={() => {
+                              setSelectedConcept(concept);
+                              loadScriptForConcept(concept, studioPlatform, studioFormat);
+                              setActiveTab('studio');
+                            }}
+                            className="btn btn-primary btn-sm"
+                            style={{ flex: 1, justifyContent: 'center' }}
+                          >
+                            <Video size={14} /> Open in Script Studio
+                          </button>
+                          <button 
+                            onClick={() => {
+                              setPublishContent(concept.hook_direction + '\n\n' + concept.strategic_angle + '\n\n' + concept.cta_direction);
+                              setActiveTab('publish');
+                            }}
+                            className="btn btn-outline btn-sm"
+                            title="Send to Publisher"
+                          >
+                            <Send size={14} />
+                          </button>
+                        </div>
                       </div>
                     </div>
-
-                    {/* Strategic Angle */}
-                    <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.5, marginBottom: 12 }}>
-                      <strong>Strategic Angle:</strong> {concept.strategic_angle}
-                    </div>
-                  </div>
-
-                  <div>
-                    {/* Formats & CTA */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#64748b', borderTop: '1px solid #f1f5f9', paddingTop: 10, marginBottom: 12 }}>
-                      <span><strong>Format:</strong> {concept.recommended_formats?.join(', ')}</span>
-                      <span><strong>CTA:</strong> {concept.cta_direction}</span>
-                    </div>
-
-                    {/* Action Row */}
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button 
-                        onClick={() => {
-                          setSelectedConcept(concept);
-                          loadScriptForConcept(concept, studioPlatform, studioFormat);
-                          setActiveTab('studio');
-                        }}
-                        className="btn btn-primary btn-sm"
-                        style={{ flex: 1, justifyContent: 'center' }}
-                      >
-                        <Video size={14} /> Open in Script Studio
-                      </button>
-                      <button 
-                        onClick={() => {
-                          setPublishContent(concept.hook_direction + '\n\n' + concept.strategic_angle + '\n\n' + concept.cta_direction);
-                          setActiveTab('publish');
-                        }}
-                        className="btn btn-outline btn-sm"
-                        title="Send to Publisher"
-                      >
-                        <Send size={14} />
-                      </button>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* ========================================================================= */}
         {/* TAB 2: AI SCRIPT STUDIO (PRD 5.5)                                         */}
@@ -956,9 +1154,24 @@ export default function DashboardPage() {
                 Connected Social Platforms (7 Supported)
               </h2>
               <p style={{ margin: 0, color: '#64748b', fontSize: 13 }}>
-                Official integration framework. Accounts connect via OAuth 2.0 with permanent token exchange and zero password sharing.
+                Official integration framework. Accounts connect via OAuth 2.0 PKCE with encrypted token storage and zero password sharing.
               </p>
             </div>
+
+            {oauthBanner && (
+              <div style={{
+                padding: '12px 16px',
+                borderRadius: 10,
+                marginBottom: 20,
+                fontSize: 13,
+                fontWeight: 600,
+                background: oauthBanner.type === 'success' ? '#dcfce7' : (oauthBanner.type === 'error' ? '#fee2e2' : '#eff6ff'),
+                border: `1px solid ${oauthBanner.type === 'success' ? '#86efac' : (oauthBanner.type === 'error' ? '#fca5a5' : '#bfdbfe')}`,
+                color: oauthBanner.type === 'success' ? '#166534' : (oauthBanner.type === 'error' ? '#991b1b' : '#1e3a8a')
+              }}>
+                {oauthBanner.text}
+              </div>
+            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
               {channels.map((chan) => (
@@ -978,27 +1191,25 @@ export default function DashboardPage() {
                   </div>
 
                   <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>
-                    <strong>Account Type:</strong> {chan.type}
+                    <strong>Account Type:</strong> {chan.accountType || chan.type}
                   </div>
                   <div style={{ fontSize: 12, color: '#64748b', marginBottom: 12 }}>
                     <strong>Handle:</strong> {chan.handle}
                   </div>
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
-                    {chan.capabilities.map((cap, i) => (
+                    {(chan.capabilities || []).map((cap, i) => (
                       <span key={i} className="badge" style={{ fontSize: 10 }}>{cap}</span>
                     ))}
                   </div>
 
-                  <button 
-                    onClick={() => {
-                      alert(`OAuth Connect triggered for ${chan.name}. In production this initiates official OAuth 2.0 PKCE flow.`);
-                    }}
+                  <a 
+                    href={chan.connectUrl || `/api/integrations/${chan.id}/connect`}
                     className={`btn ${chan.status === 'connected' ? 'btn-outline' : 'btn-primary'} btn-sm`}
-                    style={{ width: '100%', justifyContent: 'center' }}
+                    style={{ width: '100%', justifyContent: 'center', display: 'flex', textDecoration: 'none' }}
                   >
-                    {chan.status === 'connected' ? 'Manage Connection' : `Connect ${chan.name}`}
-                  </button>
+                    {chan.status === 'connected' ? `Reconnect ${chan.name}` : `Connect ${chan.name} via OAuth`}
+                  </a>
                 </div>
               ))}
             </div>
