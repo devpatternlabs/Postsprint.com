@@ -2,7 +2,45 @@ import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+function getGeminiKey() {
+  return (process.env.GEMINI_API_KEY || '').trim();
+}
+
+// Resilient Gemini JSON caller using X-goog-api-key header with model fallback
+async function callGeminiJson(prompt) {
+  const apiKey = getGeminiKey();
+  if (!apiKey) return null;
+
+  const models = ['gemini-2.5-flash', 'gemini-flash-latest'];
+  for (const model of models) {
+    try {
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const res = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (res.ok) {
+        const aiData = await res.json();
+        const textResponse = aiData.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (textResponse) {
+          const cleaned = textResponse.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          return { parsed: JSON.parse(cleaned), model };
+        }
+      }
+    } catch (err) {
+      console.warn(`[Gemini ${model} Fallback]`, err.message);
+    }
+  }
+  return null;
+}
 
 // 6 Core Content Pillars from Technical PRD Section 5.4:
 // 1. Educational (8)
@@ -747,7 +785,7 @@ export async function POST(request) {
       const rawPlan = generate30DayStrategy(profile);
 
       // If Gemini API Key is configured, attempt enriched AI strategy
-      if (GEMINI_API_KEY) {
+      if (getGeminiKey()) {
         try {
           const prompt = `You are PostSprint AI, an elite SaaS social media strategist for Dev Pattern Labs.
 Analyze this business website:
@@ -798,39 +836,38 @@ Return valid JSON ONLY with this schema:
   }
 }`;
 
-          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-          const aiRes = await fetch(geminiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
-          });
-
-          if (aiRes.ok) {
-            const aiData = await aiRes.json();
-            const textResponse = aiData.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (textResponse) {
-              const parsed = JSON.parse(textResponse);
-              if (parsed.businessProfile && parsed.plan && Array.isArray(parsed.plan.concepts) && parsed.plan.concepts.length >= 7) {
-                while (parsed.plan.concepts.length < 30) {
-                  const dayNum = parsed.plan.concepts.length + 1;
-                  parsed.plan.concepts.push(rawPlan.concepts[dayNum - 1]);
-                }
-                const finalPlan = applyPlanToStrategy(
-                  { ...parsed.plan, pillars: PILLARS_CONFIG },
-                  subscriptionPlan,
-                  targetMonth,
-                  targetYear
-                );
-                return NextResponse.json({
-                  success: true,
-                  businessProfile: { ...parsed.businessProfile, crawled_live: Boolean(crawledMeta) },
-                  plan: finalPlan
-                });
-              }
+          const aiResult = await callGeminiJson(prompt);
+          const parsed = aiResult?.parsed;
+          if (parsed?.businessProfile && parsed?.plan && Array.isArray(parsed.plan.concepts) && parsed.plan.concepts.length >= 7) {
+            while (parsed.plan.concepts.length < 30) {
+              const dayNum = parsed.plan.concepts.length + 1;
+              parsed.plan.concepts.push(rawPlan.concepts[dayNum - 1]);
             }
+            // Ensure pillar colors exist on Gemini concepts
+            const normalizedConcepts = parsed.plan.concepts.slice(0, 30).map((c, idx) => {
+              const fallbackConcept = rawPlan.concepts[idx] || {};
+              const pillarMatch = PILLARS_CONFIG.find(p => p.name.toLowerCase() === String(c.pillar || '').toLowerCase()) || PILLARS_CONFIG[0];
+              return {
+                ...fallbackConcept,
+                ...c,
+                pillar: pillarMatch.name,
+                pillar_tag: pillarMatch.tag,
+                pillar_color: pillarMatch.color,
+                status: idx < 3 ? 'approved' : 'draft'
+              };
+            });
+            const finalPlan = applyPlanToStrategy(
+              { ...parsed.plan, concepts: normalizedConcepts, pillars: PILLARS_CONFIG },
+              subscriptionPlan,
+              targetMonth,
+              targetYear
+            );
+            return NextResponse.json({
+              success: true,
+              aiModelUsed: aiResult.model,
+              businessProfile: { ...parsed.businessProfile, crawled_live: Boolean(crawledMeta) },
+              plan: finalPlan
+            });
           }
         } catch (aiErr) {
           console.warn('[Gemini AI Extraction Warning]', aiErr.message);
@@ -857,6 +894,52 @@ Return valid JSON ONLY with this schema:
       };
       const platform = body.platform || 'Instagram';
       const format = body.format || 'Reel/Shorts';
+
+      if (getGeminiKey()) {
+        try {
+          const scriptPrompt = `You are PostSprint AI Script Studio.
+Convert this concept into a production-ready script for ${platform} (${format}):
+Title: ${concept.topic_title}
+Pillar: ${concept.pillar}
+Strategic Angle: ${concept.strategic_angle}
+Opening Hook Direction: ${concept.hook_direction}
+CTA Direction: ${concept.cta_direction}
+
+Return valid JSON ONLY:
+{
+  "hook": "Compelling 3-second opening hook",
+  "scenes": [
+    {
+      "scene_number": 1,
+      "duration_seconds": 4,
+      "visual_direction": "Visual direction",
+      "voiceover_text": "Spoken line",
+      "on_screen_text": "ON SCREEN TEXT"
+    }
+  ],
+  "caption": "Ready-to-publish platform caption with hashtags",
+  "cta": "Call to action",
+  "hashtags": ["#Tag1", "#Tag2", "#Tag3"],
+  "media_direction": "Visual production summary",
+  "audio_format": "Audio guidance"
+}`;
+          const aiResult = await callGeminiJson(scriptPrompt);
+          if (aiResult?.parsed?.scenes && Array.isArray(aiResult.parsed.scenes)) {
+            return NextResponse.json({
+              success: true,
+              aiModelUsed: aiResult.model,
+              script: {
+                concept_id: concept.id,
+                platform,
+                format,
+                ...aiResult.parsed
+              }
+            });
+          }
+        } catch (err) {
+          console.warn('[Gemini Script Studio Fallback]', err.message);
+        }
+      }
 
       const script = generateScriptForConcept(concept, platform, format);
       return NextResponse.json({

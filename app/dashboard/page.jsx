@@ -67,6 +67,7 @@ export default function DashboardPage() {
     x: false
   });
   const [requiresApproval, setRequiresApproval] = useState(true);
+  const [publishMediaUrl, setPublishMediaUrl] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishNotification, setPublishNotification] = useState(null);
@@ -320,6 +321,7 @@ export default function DashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           content: publishContent,
+          mediaUrl: publishMediaUrl.trim() || null,
           platforms: selectedPlatforms,
           requiresApproval,
           scheduledAt: scheduledAt || null,
@@ -331,6 +333,7 @@ export default function DashboardPage() {
         setPublishNotification(data.message);
         setRecentPosts([data.post, ...recentPosts]);
         setPublishContent('');
+        setPublishMediaUrl('');
         setScheduledAt('');
         setTimeout(() => setPublishNotification(null), 5000);
       }
@@ -358,6 +361,21 @@ export default function DashboardPage() {
     } catch (err) {
       console.error('Reply error:', err);
     }
+  };
+
+  const handleDisconnectChannel = async (platformId) => {
+    try {
+      const res = await fetch('/api/social?subpath=disconnect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platformId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setOauthBanner({ type: 'info', text: data.message });
+        loadAccounts();
+      }
+    } catch (err) {}
   };
 
   const copyToClipboard = (text, id) => {
@@ -1132,6 +1150,20 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
+                  {/* Optional Media URL (For Instagram / YouTube / Pinterest / Facebook Photos) */}
+                  <div style={{ marginBottom: 14 }}>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: '#0f172a', marginBottom: 6 }}>
+                      PUBLIC MEDIA URL (IMAGE OR VIDEO — REQUIRED FOR INSTAGRAM / YOUTUBE / PINTEREST):
+                    </label>
+                    <input
+                      type="url"
+                      value={publishMediaUrl}
+                      onChange={(e) => setPublishMediaUrl(e.target.value)}
+                      placeholder="https://your-project.supabase.co/storage/v1/object/public/social-videos/..."
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13 }}
+                    />
+                  </div>
+
                   {/* Optional Schedule Date/Time */}
                   <div style={{ marginBottom: 14 }}>
                     <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: '#0f172a', marginBottom: 6 }}>
@@ -1195,9 +1227,18 @@ export default function DashboardPage() {
                       <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
                         {post.title || post.content?.slice(0, 60)}
                       </div>
-                      <div style={{ fontSize: 11, color: '#64748b', marginBottom: post.status === 'pending_approval' ? 8 : 0 }}>
+                      <div style={{ fontSize: 11, color: '#64748b', marginBottom: (post.status === 'pending_approval' || (Array.isArray(post.results) && post.results.length > 0)) ? 8 : 0 }}>
                         Targets: {Array.isArray(post.platforms) ? post.platforms.join(', ') : 'All Channels'}
                       </div>
+                      {Array.isArray(post.results) && post.results.length > 0 && (
+                        <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
+                          {post.results.map((r, rIdx) => (
+                            <div key={rIdx} style={{ fontSize: 11, color: r.success ? '#166534' : '#991b1b' }}>
+                              {r.success ? '✓' : '•'} <strong>{String(r.platform).toUpperCase()}:</strong> {r.success ? (r.postId || r.note || 'Published') : r.error}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       {post.status === 'pending_approval' && (
                         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                           <button
@@ -1285,13 +1326,25 @@ export default function DashboardPage() {
                     ))}
                   </div>
 
-                  <a 
-                    href={chan.connectUrl || `/api/integrations/${chan.id}/connect`}
-                    className={`btn ${chan.status === 'connected' ? 'btn-outline' : 'btn-primary'} btn-sm`}
-                    style={{ width: '100%', justifyContent: 'center', display: 'flex', textDecoration: 'none' }}
-                  >
-                    {chan.status === 'connected' ? `Reconnect ${chan.name}` : `Connect ${chan.name} via OAuth`}
-                  </a>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <a 
+                      href={chan.connectUrl || `/api/integrations/${chan.id}/connect`}
+                      className={`btn ${chan.status === 'connected' ? 'btn-outline' : 'btn-primary'} btn-sm`}
+                      style={{ flex: 1, justifyContent: 'center', display: 'flex', textDecoration: 'none' }}
+                    >
+                      {chan.status === 'connected' ? `Reconnect ${chan.name}` : `Connect ${chan.name} via OAuth`}
+                    </a>
+                    {chan.status === 'connected' && (
+                      <button
+                        type="button"
+                        onClick={() => handleDisconnectChannel(chan.id)}
+                        className="btn btn-outline btn-sm"
+                        style={{ color: '#dc2626', borderColor: '#fca5a5' }}
+                      >
+                        Disconnect
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

@@ -62,20 +62,23 @@ CREATE TABLE IF NOT EXISTS public.posts (
   id TEXT PRIMARY KEY,
   user_id TEXT REFERENCES public.profiles(id) ON DELETE CASCADE,
   title TEXT,
+  youtube_title TEXT,
   caption TEXT NOT NULL,
   hashtags TEXT,
   type TEXT DEFAULT 'Post', -- 'Post' | 'Video' | 'Reels' | 'Story'
   ratio TEXT DEFAULT '1:1',
   platforms JSONB NOT NULL DEFAULT '[]'::jsonb,
+  post_mode TEXT DEFAULT 'now',
   scheduled_at TIMESTAMPTZ,
   timezone TEXT DEFAULT 'UTC',
   storage_path TEXT,
+  video_storage_path TEXT,
   media_url TEXT,
   thumbnail_url TEXT,
   thumbnail_storage_path TEXT,
   thumbnail_fit TEXT DEFAULT 'cover',
   thumbnail_position TEXT DEFAULT 'center',
-  status TEXT DEFAULT 'Scheduled', -- 'Draft' | 'Scheduled' | 'Publishing' | 'Published' | 'Failed'
+  status TEXT DEFAULT 'pending_approval', -- 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'scheduled' | 'completed' | 'failed'
   error TEXT,
   results JSONB DEFAULT '[]'::jsonb,
   metrics JSONB DEFAULT '{"reach":0,"likes":0,"clicks":0,"views":0}'::jsonb,
@@ -85,6 +88,21 @@ CREATE TABLE IF NOT EXISTS public.posts (
 
 CREATE INDEX IF NOT EXISTS idx_posts_user ON public.posts(user_id);
 CREATE INDEX IF NOT EXISTS idx_posts_scheduled ON public.posts(status, scheduled_at);
+
+-- 3B. PER-PLATFORM PUBLISHING TARGETS TABLE
+CREATE TABLE IF NOT EXISTS public.post_targets (
+  id TEXT PRIMARY KEY,
+  post_id TEXT REFERENCES public.posts(id) ON DELETE CASCADE,
+  user_id TEXT REFERENCES public.profiles(id) ON DELETE CASCADE,
+  platform TEXT NOT NULL,
+  status TEXT DEFAULT 'pending',
+  platform_post_id TEXT,
+  platform_url TEXT,
+  error_message TEXT,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_post_targets_post ON public.post_targets(post_id);
 
 -- 4. CENTRALIZED COMMENTS TABLE
 CREATE TABLE IF NOT EXISTS public.social_comments (

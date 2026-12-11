@@ -25,7 +25,10 @@ export async function GET(request, { params }) {
   let authUrl = '';
 
   if (platform === 'meta') {
-    const appId = (process.env.META_APP_ID || '').trim() || '2680197525765699';
+    const appId = (process.env.META_APP_ID || '').trim();
+    if (!appId) {
+      return NextResponse.redirect(`${origin}/dashboard?tab=channels&oauth_setup=meta`);
+    }
     const redirectUri = `${origin}/api/integrations/meta/callback`;
     const scopes = process.env.META_SCOPES || 'pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish';
     const url = new URL('https://www.facebook.com/v21.0/dialog/oauth');
@@ -37,7 +40,10 @@ export async function GET(request, { params }) {
     url.searchParams.set('state', state);
     authUrl = url.toString();
   } else if (platform === 'youtube') {
-    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim() || '238574236888-3pek0n3365bt5un90at755luqqh44pau.apps.googleusercontent.com';
+    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    if (!clientId) {
+      return NextResponse.redirect(`${origin}/dashboard?tab=channels&oauth_setup=youtube`);
+    }
     const redirectUri = `${origin}/api/integrations/youtube/callback`;
     const scopes = 'openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
     const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
