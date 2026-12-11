@@ -2,47 +2,47 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ChevronDown, ChevronUp, Mail, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Mail } from 'lucide-react';
 
 export default function HelpPage() {
   const [openIndex, setOpenIndex] = useState(0);
 
   const faqs = [
     {
-      q: "What is DPL Social AI by Dev Pattern Labs?",
-      a: "DPL Social AI is an AI-powered, multi-tenant social media management SaaS. It understands your business directly from your allowed website DOM and authorized social accounts, generates a strategic 30-day content plan across 6 core pillars, creates platform-specific scripts in AI Script Studio, and manages publishing across 7 major social platforms from one unified dashboard."
+      q: "What is PostSprint AI by Dev Pattern Labs?",
+      a: "PostSprint AI is an AI-powered social media management SaaS. It understands your business directly from your allowed website DOM and authorized social accounts, generates a plan-based 30-day content calendar across 6 core pillars, creates platform-specific scripts in AI Script Studio, and manages publishing across 7 major social platforms from one unified dashboard."
     },
     {
       q: "Which 7 social platforms are supported?",
-      a: "DPL Social AI supports: 1) Instagram (Professional accounts - Posts, carousels, Reels, insights); 2) Facebook (Pages - Text, images, videos, insights); 3) LinkedIn (Organization Company Pages - Posts, images, videos, analytics); 4) YouTube (Channels - Video uploads, Shorts, metadata, analytics); 5) TikTok (Authorized accounts - Photo/video publishing, insights); 6) Pinterest (Business accounts - Boards, Pins, analytics); 7) X (Authorized accounts - Text, threads, media, analytics). Personal profiles and unsupported account types are not represented as publishable connections."
+      a: "PostSprint AI supports: 1) Instagram (Professional accounts - Posts, carousels, Reels, insights); 2) Facebook (Pages - Text, images, videos, insights); 3) LinkedIn (Organization Company Pages - Posts, images, videos, analytics); 4) YouTube (Channels - Video uploads, Shorts, metadata, analytics); 5) TikTok (Authorized accounts - Photo/video publishing, insights); 6) Pinterest (Business accounts - Boards, Pins, analytics); 7) X (Authorized accounts - Text, threads, media, analytics)."
     },
     {
-      q: "Why does the 30-day planner generate concepts instead of finished posts?",
-      a: "Per PRD Section 1.3 and 5.4, DPL Social AI follows the 'AI concepts first, full content second' principle. The 30-day planner generates strategic concepts distributed across 6 pillars: Educational (8), Industry insights (5), Product awareness (6), Trust & credibility (4), Engagement (4), and Conversion (3). Full production scripts with scene-by-scene visual direction and voiceover text are generated in the AI Script Studio only when an idea is selected."
+      q: "How does Plan-Based Calendar Generation work?",
+      a: "PostSprint AI matches your monthly calendar velocity to your active subscription tier. The Free plan creates 10 strategic concepts evenly spaced across the month; Starter ($19/mo) unlocks the full 30-day daily content calendar; Professional ($49/mo) unlocks 150 monthly concepts across 3 workspaces; and Agency ($99/mo) unlocks 500 monthly concepts across 10 client workspaces with white-label PDF export."
+    },
+    {
+      q: "Why does the planner generate concepts first instead of finished posts?",
+      a: "PostSprint AI follows the 'AI concepts first, full content second' principle. The monthly calendar generates strategic concepts balanced across 6 pillars: Educational (8), Industry insights (5), Product awareness (6), Trust & credibility (4), Engagement (4), and Conversion (3). Full scene-by-scene scripts and captions are generated in AI Script Studio when you pick a concept."
     },
     {
       q: "How does the AI Script Studio work?",
-      a: "When you select any concept, the Script Studio builds a complete production outline tailored to the selected format (Reel/Shorts, Carousel, Long-form Video, or Post/Thread). For videos, it breaks down the first 3-second hook, scene-by-scene timing, visual direction, voiceover script, and on-screen text, along with platform-optimized captions and hashtags."
+      a: "When you select any concept from your Monthly Calendar or Concept Cards, AI Script Studio builds a complete production outline tailored to the target platform and format (Reel/Shorts, Carousel, Long Video, or Post/Thread), including the opening 3-second hook, scene timing, visual direction, voiceover text, formatted caption, and hashtags."
     },
     {
       q: "How do Human Approval Workflows protect our brand?",
-      a: "Publishing defaults to requiring approval. In multi-tenant teams, editors or managers can create and schedule posts, but posts enter a 'Pending Approval' state until an Approver, Admin, or Owner reviews and signs off. This prevents accidental publishes and maintains quality control."
+      a: "Publishing defaults to requiring approval. In teams and agencies, posts enter a 'Pending Approval' state until an Approver, Admin, or Owner signs off—preventing accidental publishes."
     },
     {
       q: "Do I have to share my social media account passwords?",
-      a: "Never. DPL Social AI relies exclusively on official OAuth 2.0 PKCE authentication. You authorize the application through the official platform login screen, and we store securely encrypted access tokens. We will never ask for or store your social media passwords."
-    },
-    {
-      q: "Are there platform fees for connecting social media APIs?",
-      a: "Meta Graph API (Facebook & Instagram), LinkedIn Community Management API, and Google YouTube Data API v3 are 100% free ($0.00/month). Google Cloud includes 10,000 quota units/day (~6 video uploads/day) free. TikTok and Pinterest APIs are free for verified developer apps."
+      a: "Never. PostSprint AI uses official OAuth 2.0 PKCE authentication exclusively. You authorize access through each platform's official consent screen, and tokens are stored securely without collecting social passwords."
     },
     {
       q: "How do branded shortlinks (/l/:code) work?",
-      a: "DPL Social AI generates high-speed 302 redirect links directly on your subdomain. Each click logs timestamp, referrer, device, and platform, giving your business real buyer intent attribution without relying on 3rd-party link shorteners."
+      a: "PostSprint AI generates high-speed 302 redirect links on postsprintai.devpatternlabs.com/l/:code. Each visit logs timestamp, referrer, device, and platform click count before forwarding visitors to your target URL."
     },
     {
       q: "How do I reach out for direct engineering assistance?",
-      a: "For developer console setups, OAuth consent verification, or subdomain DNS assistance, contact our core engineering team directly at hello@devpatternlabs.com. We guarantee a 24-hour response SLA."
+      a: "For developer console setups, OAuth consent verification, or subdomain DNS assistance, contact Dev Pattern Labs engineering at hello@devpatternlabs.com. We respond within 24 hours."
     }
   ];
 
@@ -51,8 +51,8 @@ export default function HelpPage() {
       <header className="site-header">
         <div className="wrap nav-inner">
           <Link href="/" className="brand">
-            <img src="/logo.png" alt="DPL Social AI" style={{ width: 34, height: 34 }} />
-            <span>dpl<span>social ai</span></span>
+            <img src="/logo.png" alt="PostSprint AI" style={{ width: 34, height: 34 }} />
+            <span>post<span>sprint ai</span></span>
           </Link>
           <div className="nav-cta">
             <Link href="/dashboard" className="btn btn-primary btn-sm">
@@ -70,7 +70,7 @@ export default function HelpPage() {
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
           <div className="eyebrow"><span className="dot"></span>KNOWLEDGE BASE &amp; FREQUENTLY ASKED QUESTIONS</div>
           <h1 style={{ fontSize: 36, margin: '12px 0', color: '#0f172a' }}>Frequently Asked Questions</h1>
-          <p style={{ color: '#64748b' }}>Everything you need to know about DPL Social AI, 7-platform integration, and content strategy.</p>
+          <p style={{ color: '#64748b' }}>Everything you need to know about PostSprint AI, plan-based calendar generation, and 7-platform integration.</p>
         </div>
 
         <div style={{ display: 'grid', gap: 12 }}>

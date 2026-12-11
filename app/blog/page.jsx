@@ -2,21 +2,16 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Copy, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function BlogPage() {
-  const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    alert('Developer manual link copied to clipboard!');
-  };
-
   return (
     <div style={{ background: '#f8fafc', minHeight: '100vh' }}>
       <header className="site-header">
         <div className="wrap nav-inner">
           <Link href="/" className="brand">
-            <img src="/logo.png" alt="DPL Social AI" style={{ width: 34, height: 34 }} />
-            <span>dpl<span>social ai</span></span>
+            <img src="/logo.png" alt="PostSprint AI" style={{ width: 34, height: 34 }} />
+            <span>post<span>sprint ai</span></span>
           </Link>
           <div className="nav-cta">
             <Link href="/dashboard" className="btn btn-primary btn-sm">
@@ -34,10 +29,10 @@ export default function BlogPage() {
         <article style={{ background: '#ffffff', borderRadius: 24, border: '1px solid #e2e8f0', padding: '48px 40px', boxShadow: '0 10px 30px rgba(0,0,0,0.03)' }}>
           <div className="eyebrow" style={{ fontSize: 11 }}>OFFICIAL 7-PLATFORM INTEGRATION MANUAL · 2026</div>
           <h1 style={{ fontSize: 36, lineHeight: 1.2, margin: '14px 0 16px', color: '#0f172a' }}>
-            The Complete 2026 Guide to Connecting Instagram, Facebook, LinkedIn, YouTube, TikTok, Pinterest &amp; X to DPL Social AI
+            The Complete Guide to Connecting Instagram, Facebook, LinkedIn, YouTube, TikTok, Pinterest &amp; X to PostSprint AI
           </h1>
           <p style={{ fontSize: 16, color: '#64748b', lineHeight: 1.7, marginBottom: 24 }}>
-            Step-by-step developer and agency setup manual detailing official REST APIs, OAuth 2.0 PKCE scopes, webhook callback URIs, and permanent token management for all 7 supported social platforms.
+            Step-by-step developer and agency setup manual detailing official REST APIs, OAuth 2.0 PKCE scopes, callback URIs, and token management for all 7 supported social platforms.
           </p>
 
           <div style={{ display: 'flex', gap: 16, alignItems: 'center', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9', padding: '14px 0', marginBottom: 32, fontSize: 12, color: '#64748b', flexWrap: 'wrap' }}>
@@ -53,16 +48,16 @@ export default function BlogPage() {
             <section>
               <h2 style={{ fontSize: 24, marginBottom: 12, color: '#0f172a' }}>1. Unified 7-Platform Integration Framework</h2>
               <p>
-                DPL Social AI builds on official platform APIs only. We enforce complete data isolation across multi-tenant workspaces, support human-in-the-loop approval workflows, and never ask users for social account passwords.
+                PostSprint AI builds on official platform APIs only. We enforce complete data isolation across workspaces, support human-in-the-loop approval workflows, and never ask users for social account passwords.
               </p>
               <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12, border: '1px solid #e2e8f0', margin: '16px 0' }}>
                 <strong style={{ display: 'block', marginBottom: 8, color: '#173b70' }}>Production OAuth Callback Endpoints (Per Platform):</strong>
-                <div>• Meta (Instagram &amp; Facebook): <code>https://postsprint.devpatternlabs.com/api/integrations/meta/callback</code></div>
-                <div>• YouTube (Google Cloud): <code>https://postsprint.devpatternlabs.com/api/integrations/youtube/callback</code></div>
-                <div>• LinkedIn Organization: <code>https://postsprint.devpatternlabs.com/api/integrations/linkedin/callback</code></div>
-                <div>• TikTok Content Posting: <code>https://postsprint.devpatternlabs.com/api/integrations/tiktok/callback</code></div>
-                <div>• Pinterest Business: <code>https://postsprint.devpatternlabs.com/api/integrations/pinterest/callback</code></div>
-                <div>• X (OAuth 2.0 PKCE): <code>https://postsprint.devpatternlabs.com/api/integrations/x/callback</code></div>
+                <div>• Meta (Instagram &amp; Facebook): <code>https://postsprintai.devpatternlabs.com/api/integrations/meta/callback</code></div>
+                <div>• YouTube (Google Cloud): <code>https://postsprintai.devpatternlabs.com/api/integrations/youtube/callback</code></div>
+                <div>• LinkedIn Organization: <code>https://postsprintai.devpatternlabs.com/api/integrations/linkedin/callback</code></div>
+                <div>• TikTok Content Posting: <code>https://postsprintai.devpatternlabs.com/api/integrations/tiktok/callback</code></div>
+                <div>• Pinterest Business: <code>https://postsprintai.devpatternlabs.com/api/integrations/pinterest/callback</code></div>
+                <div>• X (OAuth 2.0 PKCE): <code>https://postsprintai.devpatternlabs.com/api/integrations/x/callback</code></div>
               </div>
             </section>
 
@@ -74,7 +69,7 @@ export default function BlogPage() {
                 <strong>Capabilities:</strong> Single image/video posts, multi-slide carousels, supported Reels, and engagement insights.<br />
                 <strong>API Product:</strong> Meta Instagram Graph API (Free tier $0.00/month).<br />
                 <strong>Required Scopes:</strong> <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>instagram_manage_insights</code>, <code>instagram_manage_comments</code>.<br />
-                <strong>Token Lifecycle:</strong> 60-day long-lived access token exchanged via Meta's <code>fb_exchange_token</code> endpoint.
+                <strong>Token Lifecycle:</strong> 60-day long-lived access token exchanged via Meta&apos;s <code>fb_exchange_token</code> endpoint.
               </p>
             </section>
 
@@ -110,7 +105,7 @@ export default function BlogPage() {
                 <strong>Capabilities:</strong> YouTube Shorts, landscape video uploads, metadata management (titles, descriptions, tags), and analytics.<br />
                 <strong>API Product:</strong> Google Cloud YouTube Data API v3 (Free 10,000 units/day quota).<br />
                 <strong>Required Scopes:</strong> <code>https://www.googleapis.com/auth/youtube.upload</code>, <code>https://www.googleapis.com/auth/youtube.readonly</code>.<br />
-                <strong>Token Lifecycle:</strong> Permanent offline refresh token stored with AES-256-GCM encryption.
+                <strong>Token Lifecycle:</strong> Offline refresh token stored securely in encrypted storage.
               </p>
             </section>
 
@@ -153,7 +148,7 @@ export default function BlogPage() {
                 Need Help with Developer App Verification?
               </h3>
               <p style={{ margin: '0 0 14px', fontSize: 14, color: '#1e3a8a' }}>
-                Dev Pattern Labs engineers provide white-glove assistance with OAuth consent screens, Business Verification documents, and webhook routing.
+                Dev Pattern Labs engineers provide direct assistance with OAuth consent screens, Business Verification documents, and webhook routing.
               </p>
               <a href="mailto:hello@devpatternlabs.com" className="btn btn-primary btn-sm">
                 Contact Engineering Support (hello@devpatternlabs.com)

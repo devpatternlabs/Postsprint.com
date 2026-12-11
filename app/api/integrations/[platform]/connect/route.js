@@ -4,7 +4,7 @@ import crypto from 'crypto';
 export const dynamic = 'force-dynamic';
 
 function getOrigin(request) {
-  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || 'postsprint.devpatternlabs.com';
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || 'postsprintai.devpatternlabs.com';
   const proto = request.headers.get('x-forwarded-proto') || (host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https');
   return process.env.APP_URL ? process.env.APP_URL.replace(/\/$/, '') : `${proto}://${host}`;
 }

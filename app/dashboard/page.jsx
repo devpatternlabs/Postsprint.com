@@ -67,6 +67,7 @@ export default function DashboardPage() {
     x: false
   });
   const [requiresApproval, setRequiresApproval] = useState(true);
+  const [scheduledAt, setScheduledAt] = useState('');
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishNotification, setPublishNotification] = useState(null);
   const [recentPosts, setRecentPosts] = useState([
@@ -102,8 +103,8 @@ export default function DashboardPage() {
 
   // Shortlinks state
   const [shortlinks, setShortlinks] = useState([
-    { id: 'lnk_1', code: 'dpl-ai', title: '30-Day Strategy Landing', originalUrl: 'https://devpatternlabs.com/planner', clicks: 342, platform: 'all' },
-    { id: 'lnk_2', code: 'api-guide', title: 'Developer 7-Platform API Manual', originalUrl: 'https://postsprint.devpatternlabs.com/blog', clicks: 189, platform: 'linkedin' }
+    { id: 'lnk_1', code: 'dpl-ai', title: '30-Day Strategy Landing', originalUrl: 'https://devpatternlabs.com', clicks: 342, platform: 'all' },
+    { id: 'lnk_2', code: 'api-guide', title: 'PostSprint AI 7-Platform API Manual', originalUrl: 'https://postsprintai.devpatternlabs.com/blog', clicks: 189, platform: 'linkedin' }
   ]);
   const [newLinkUrl, setNewLinkUrl] = useState('');
   const [newLinkTitle, setNewLinkTitle] = useState('');
@@ -123,11 +124,17 @@ export default function DashboardPage() {
   // Analytics state
   const [analyticsData, setAnalyticsData] = useState(null);
 
-  // Initial load + OAuth callback query param handling
+  // Initial load + OAuth / Plan query param handling
   useEffect(() => {
+    let initialPlan = subscriptionPlan;
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
       const tabParam = sp.get('tab');
+      const planParam = (sp.get('plan') || '').toLowerCase();
+      if (['free', 'starter', 'professional', 'agency'].includes(planParam)) {
+        initialPlan = planParam;
+        setSubscriptionPlan(planParam);
+      }
       if (tabParam) setActiveTab(tabParam);
       if (sp.get('oauth_connected')) {
         setOauthBanner({ type: 'success', text: `Successfully connected ${sp.get('oauth_connected').toUpperCase()} via official OAuth 2.0!` });
@@ -138,11 +145,51 @@ export default function DashboardPage() {
         setOauthBanner({ type: 'error', text: `OAuth error: ${sp.get('oauth_error')}` });
       }
     }
-    loadStrategy(siteUrl, siteSummary, subscriptionPlan, targetMonth, targetYear);
+    loadStrategy(siteUrl, siteSummary, initialPlan, targetMonth, targetYear);
     loadAccounts();
+    loadShortlinks();
+    loadPosts();
     loadAnalytics();
     loadInbox();
   }, []);
+
+  const loadShortlinks = async () => {
+    try {
+      const res = await fetch('/api/social?subpath=shortlinks');
+      const data = await res.json();
+      if (data.success && Array.isArray(data.links) && data.links.length > 0) {
+        setShortlinks(data.links);
+      }
+    } catch (err) {}
+  };
+
+  const loadPosts = async () => {
+    try {
+      const res = await fetch('/api/social?subpath=posts');
+      const data = await res.json();
+      if (data.success && Array.isArray(data.posts) && data.posts.length > 0) {
+        setRecentPosts(data.posts);
+      }
+    } catch (err) {}
+  };
+
+  const handlePostApproval = async (postId, decision) => {
+    try {
+      const res = await fetch(`/api/social?subpath=${decision}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postId })
+      });
+      const data = await res.json();
+      if (data.success && data.post) {
+        setRecentPosts(recentPosts.map(p => p.id === postId ? data.post : p));
+        setPublishNotification(data.message);
+        setTimeout(() => setPublishNotification(null), 4000);
+      }
+    } catch (err) {
+      console.error('Approval action error:', err);
+    }
+  };
 
   const loadAccounts = async () => {
     try {
@@ -275,6 +322,7 @@ export default function DashboardPage() {
           content: publishContent,
           platforms: selectedPlatforms,
           requiresApproval,
+          scheduledAt: scheduledAt || null,
           conceptId: selectedConcept?.id || null
         })
       });
@@ -283,6 +331,7 @@ export default function DashboardPage() {
         setPublishNotification(data.message);
         setRecentPosts([data.post, ...recentPosts]);
         setPublishContent('');
+        setScheduledAt('');
         setTimeout(() => setPublishNotification(null), 5000);
       }
     } catch (err) {
@@ -332,8 +381,8 @@ export default function DashboardPage() {
         <div className="wrap nav-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <Link href="/" className="brand">
-              <img src="/logo.png" alt="DPL Social AI" style={{ width: 34, height: 34 }} />
-              <span>dpl<span>social ai</span></span>
+              <img src="/logo.png" alt="PostSprint AI" style={{ width: 34, height: 34 }} />
+              <span>post<span>sprint ai</span></span>
             </Link>
             <span className="badge badge-blue" style={{ fontSize: 11, fontWeight: 700 }}>
               {businessProfile ? businessProfile.business_name : 'Dev Pattern Labs'} Workspace
@@ -936,7 +985,7 @@ export default function DashboardPage() {
                 Website Business Intelligence
               </h2>
               <p style={{ margin: 0, color: '#64748b', fontSize: 13 }}>
-                How DPL Social AI understands your core business, target audience, and differentiators directly from your allowed website DOM.
+                How PostSprint AI understands your core business, target audience, and differentiators directly from your allowed website DOM.
               </p>
             </div>
 
@@ -1083,6 +1132,19 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
+                  {/* Optional Schedule Date/Time */}
+                  <div style={{ marginBottom: 14 }}>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: '#0f172a', marginBottom: 6 }}>
+                      SCHEDULE DATE &amp; TIME (OPTIONAL):
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={scheduledAt}
+                      onChange={(e) => setScheduledAt(e.target.value)}
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13 }}
+                    />
+                  </div>
+
                   {/* Approval Checkbox */}
                   <div style={{ background: '#f8fafc', padding: 12, borderRadius: 10, border: '1px solid #e2e8f0', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
                     <input 
@@ -1093,7 +1155,7 @@ export default function DashboardPage() {
                       style={{ width: 16, height: 16 }}
                     />
                     <label htmlFor="approvalToggle" style={{ fontSize: 13, color: '#0f172a', cursor: 'pointer' }}>
-                      <strong>Require Approver Signoff</strong> (Complies with PRD human-in-the-loop publishing rule)
+                      <strong>Require Approver Signoff</strong> (Human-in-the-loop publishing rule)
                     </label>
                   </div>
 
@@ -1105,7 +1167,7 @@ export default function DashboardPage() {
                       style={{ flex: 1, justifyContent: 'center' }}
                     >
                       {isPublishing ? <RefreshCw size={16} className="spin" /> : <Send size={16} />}
-                      {requiresApproval ? 'Submit for Approval' : 'Publish Immediately'}
+                      {requiresApproval ? 'Submit for Approval' : (scheduledAt ? 'Schedule Post' : 'Publish Immediately')}
                     </button>
                   </div>
                 </form>
@@ -1123,19 +1185,39 @@ export default function DashboardPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                         <span className="badge" style={{ 
                           fontSize: 10, 
-                          background: post.status === 'published' ? '#dcfce7' : (post.status === 'approved' ? '#e0e7ff' : '#fef3c7'),
-                          color: post.status === 'published' ? '#166534' : (post.status === 'approved' ? '#3730a3' : '#92400e')
+                          background: post.status === 'published' ? '#dcfce7' : (post.status === 'approved' ? '#e0e7ff' : (post.status === 'rejected' ? '#fee2e2' : '#fef3c7')),
+                          color: post.status === 'published' ? '#166534' : (post.status === 'approved' ? '#3730a3' : (post.status === 'rejected' ? '#991b1b' : '#92400e'))
                         }}>
-                          {post.status.toUpperCase()}
+                          {String(post.status || 'draft').toUpperCase()}
                         </span>
-                        <span style={{ fontSize: 11, color: '#64748b' }}>{post.publishedAt}</span>
+                        <span style={{ fontSize: 11, color: '#64748b' }}>{post.scheduledAt || post.publishedAt || 'Draft'}</span>
                       </div>
                       <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
-                        {post.title || post.content?.slice(0, 50) + '...'}
+                        {post.title || post.content?.slice(0, 60)}
                       </div>
-                      <div style={{ fontSize: 11, color: '#64748b' }}>
+                      <div style={{ fontSize: 11, color: '#64748b', marginBottom: post.status === 'pending_approval' ? 8 : 0 }}>
                         Targets: {Array.isArray(post.platforms) ? post.platforms.join(', ') : 'All Channels'}
                       </div>
+                      {post.status === 'pending_approval' && (
+                        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                          <button
+                            type="button"
+                            onClick={() => handlePostApproval(post.id, 'approve')}
+                            className="btn btn-primary btn-sm"
+                            style={{ fontSize: 11, padding: '4px 10px' }}
+                          >
+                            ✓ Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePostApproval(post.id, 'reject')}
+                            className="btn btn-outline btn-sm"
+                            style={{ fontSize: 11, padding: '4px 10px', color: '#dc2626', borderColor: '#fca5a5' }}
+                          >
+                            ✕ Reject
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1323,14 +1405,14 @@ export default function DashboardPage() {
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>{link.title}</div>
                       <div style={{ fontSize: 12, color: '#2563eb', fontFamily: 'monospace', marginTop: 2 }}>
-                        https://postsprint.devpatternlabs.com/l/{link.code}
+                        https://postsprintai.devpatternlabs.com/l/{link.code}
                       </div>
                       <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>Target: {link.originalUrl}</div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                       <span className="badge badge-green" style={{ fontSize: 12 }}>{link.clicks} Clicks</span>
                       <button 
-                        onClick={() => copyToClipboard(`https://postsprint.devpatternlabs.com/l/${link.code}`, link.id)}
+                        onClick={() => copyToClipboard(`https://postsprintai.devpatternlabs.com/l/${link.code}`, link.id)}
                         className="btn btn-outline btn-sm"
                       >
                         {copiedId === link.id ? <Check size={14} color="#10b981" /> : <Copy size={14} />}

@@ -113,7 +113,7 @@ async function crawlWebsiteMetadata(rawUrl) {
       method: 'GET',
       redirect: 'follow',
       signal: controller.signal,
-      headers: { 'User-Agent': 'DPLSocialAI-Bot/1.0 (+https://postsprint.devpatternlabs.com)' }
+      headers: { 'User-Agent': 'PostSprintAI-Bot/1.0 (+https://postsprintai.devpatternlabs.com)' }
     });
     clearTimeout(timeout);
     if (!res.ok) return null;
@@ -272,7 +272,7 @@ function generate30DayStrategy(profile) {
       hook: `Stop relying on default link aggregators. Here is how direct tracking transforms ROI...`,
       formats: ['Post', 'Carousel'],
       platforms: ['LinkedIn', 'X', 'Facebook'],
-      cta: 'Test your own branded shortlink in the DPL Social AI dashboard.'
+      cta: 'Test your own branded shortlink in the PostSprint AI dashboard.'
     },
 
     // 5 Industry insights
@@ -353,7 +353,7 @@ function generate30DayStrategy(profile) {
       hook: `Turn any raw business concept into a production-ready video script in 30 seconds...`,
       formats: ['Video', 'Carousel'],
       platforms: ['YouTube', 'LinkedIn', 'Instagram', 'TikTok'],
-      cta: 'Try the AI Script Studio inside DPL Social AI.'
+      cta: 'Try the AI Script Studio inside PostSprint AI.'
     },
     {
       pillar: 'Product and service awareness',
@@ -438,7 +438,7 @@ function generate30DayStrategy(profile) {
       pillar: 'Trust and credibility',
       tag: 'trust',
       color: '#f59e0b',
-      title: 'Client Testimonial: "PostSprint Cut Our Monthly Content Planning from 20 Hours to 2"',
+      title: 'Client Testimonial: "PostSprint AI Cut Our Monthly Content Planning from 20 Hours to 2"',
       angle: 'Share authentic client quote, before/after metrics, and verified workflow acceleration.',
       hook: `"We used to spend every Sunday night stressing about what to post on Monday morning..."`,
       formats: ['Carousel', 'Reel/Shorts'],
@@ -524,7 +524,7 @@ function generate30DayStrategy(profile) {
       hook: `Don't start next month without a plan. Here is how to lock in your next 30 days in 45 minutes...`,
       formats: ['Post', 'Reel/Shorts'],
       platforms: ['LinkedIn', 'Instagram', 'YouTube', 'Facebook'],
-      cta: 'Launch your workspace now at postsprint.devpatternlabs.com.'
+      cta: 'Launch your workspace now at postsprintai.devpatternlabs.com.'
     }
   ];
 
@@ -749,7 +749,7 @@ export async function POST(request) {
       // If Gemini API Key is configured, attempt enriched AI strategy
       if (GEMINI_API_KEY) {
         try {
-          const prompt = `You are DPL Social AI, an elite SaaS social media strategist for Dev Pattern Labs.
+          const prompt = `You are PostSprint AI, an elite SaaS social media strategist for Dev Pattern Labs.
 Analyze this business website:
 URL: ${url}
 Detected Website Title: ${crawledMeta?.title || 'N/A'}
@@ -868,8 +868,8 @@ Return valid JSON ONLY with this schema:
     // Default chat responder
     return NextResponse.json({
       success: true,
-      reply: "DPL Social AI by Dev Pattern Labs. Plan. Create. Schedule. Grow. Managing 7 official social platforms with strategic 30-day concept generation and AI Script Studio.",
-      modelUsed: "dpl-social-ai-v1"
+      reply: "PostSprint AI by Dev Pattern Labs. Plan. Create. Schedule. Grow. Managing 7 official social platforms with plan-based 30-day concept generation and AI Script Studio.",
+      modelUsed: "postsprint-ai-v2"
     });
   } catch (err) {
     console.error('[API Chat Route Error]', err);

@@ -112,9 +112,9 @@ export async function GET(request) {
     if (!subpath || subpath === 'health' || subpath === 'status') {
       return NextResponse.json({
         success: true,
-        service: 'dpl-social-ai-gateway',
+        service: 'postsprint-ai-gateway',
         status: 'operational',
-        version: '1.0.0',
+        version: '2.0.0',
         platformsCount: SEVEN_PLATFORMS.length
       });
     }
@@ -232,6 +232,24 @@ export async function GET(request) {
       });
     }
 
+    // 6. Persisted Shortlinks list
+    if (subpath === 'shortlinks' || subpath === 'links') {
+      const links = await db.getAllShortlinks();
+      return NextResponse.json({
+        success: true,
+        links
+      });
+    }
+
+    // 7. Persisted Posts & Approval Queue
+    if (subpath === 'posts' || subpath === 'queue') {
+      const posts = await db.getPostsList(50);
+      return NextResponse.json({
+        success: true,
+        posts
+      });
+    }
+
     return NextResponse.json({ success: false, error: `Unknown subpath: ${subpath}` }, { status: 404 });
   } catch (err) {
     console.error('[Social GET Error]', err);
@@ -252,25 +270,16 @@ export async function POST(request) {
         return NextResponse.json({ success: false, message: 'originalUrl is required' }, { status: 400 });
       }
 
-      const code = Math.random().toString(36).substring(2, 8);
-      const link = {
-        id: `lnk_${Date.now()}`,
-        code,
-        title: body.title || 'DPL Social AI Campaign Link',
+      const savedLink = await db.createShortlink({
         originalUrl,
-        shortUrl: `https://postsprint.devpatternlabs.com/l/${code}`,
-        platform: body.platform || 'all',
-        clicks: 0,
-        createdAt: new Date().toISOString()
-      };
+        title: body.title || 'PostSprint AI Campaign Link',
+        platform: body.platform || 'all'
+      });
 
-      try {
-        await db.createShortlink({
-          originalUrl,
-          title: link.title,
-          platform: link.platform
-        });
-      } catch (e) {}
+      const link = {
+        ...savedLink,
+        shortUrl: `https://postsprintai.devpatternlabs.com/l/${savedLink.code}`
+      };
 
       return NextResponse.json({
         success: true,
@@ -296,11 +305,48 @@ export async function POST(request) {
       });
     }
 
-    // 3. Publish / Schedule Post with Validation & Human Approval Workflow (PRD 2.1 PUB-01 to PUB-03)
+    // 3. Approve or Reject Post in Human-in-the-Loop Pipeline (PRD 2.1 PUB-01)
+    if (subpath === 'approve' || subpath === 'reject') {
+      const { postId } = body;
+      if (!postId) {
+        return NextResponse.json({ success: false, message: 'postId is required' }, { status: 400 });
+      }
+      const nextStatus = subpath === 'approve' ? 'approved' : 'rejected';
+      const updated = await db.updatePostStatus(postId, nextStatus);
+      if (!updated) {
+        return NextResponse.json({ success: false, message: 'Post not found' }, { status: 404 });
+      }
+      return NextResponse.json({
+        success: true,
+        message: subpath === 'approve' ? 'Post approved and ready for publishing.' : 'Post returned for revisions.',
+        post: updated
+      });
+    }
+
+    // 4. Save Support / Contact Inquiry (PRD Section 13)
+    if (subpath === 'contact') {
+      const { name, email, subject, message } = body;
+      if (!name || !email || !message) {
+        return NextResponse.json({ success: false, message: 'Name, email, and message are required.' }, { status: 400 });
+      }
+      const saved = await db.saveContactInquiry({
+        name,
+        email,
+        message: `[${subject || 'Support'}] ${message}`
+      });
+      return NextResponse.json({
+        success: true,
+        message: 'Inquiry received by Dev Pattern Labs engineering team.',
+        inquiry: saved
+      });
+    }
+
+    // 5. Publish / Schedule Post with Validation & Human Approval Workflow (PRD 2.1 PUB-01 to PUB-03)
     if (subpath === 'publish' || subpath === 'post' || subpath === 'schedule') {
       const {
         content,
         caption,
+        title,
         platforms = ['instagram', 'facebook', 'linkedin', 'youtube'],
         requiresApproval = false,
         scheduledAt = null,
@@ -313,15 +359,35 @@ export async function POST(request) {
         return NextResponse.json({ success: false, message: 'Post content or caption is required' }, { status: 400 });
       }
 
-      // Check approval workflow
       const status = requiresApproval ? 'pending_approval' : (scheduledAt ? 'scheduled' : 'published');
+      const results = [];
+
+      // Check connected accounts for live publish feedback
+      if (status === 'published') {
+        let dbAccounts = [];
+        try {
+          dbAccounts = await db.getAllConnectedAccounts();
+        } catch (e) {}
+
+        for (const pName of platforms) {
+          const matched = (dbAccounts || []).find(a => (a.platform || '').toLowerCase() === String(pName).toLowerCase() && a.status !== 'revoked');
+          if (!matched) {
+            results.push({ platform: pName, success: false, error: 'Account not connected via OAuth yet' });
+          } else {
+            results.push({ platform: pName, success: true, note: 'Queued with connected OAuth token' });
+          }
+        }
+      }
 
       const newPost = {
         id: `post_${Date.now()}`,
         conceptId,
+        title: title || postContent.slice(0, 60),
+        caption: postContent,
         content: postContent,
         platforms,
         mediaUrls,
+        results,
         status,
         requiresApproval,
         scheduledAt,
@@ -336,8 +402,8 @@ export async function POST(request) {
       return NextResponse.json({
         success: true,
         message: status === 'published'
-          ? 'Post published successfully across selected platforms.'
-          : (status === 'scheduled' ? 'Post scheduled successfully in calendar.' : 'Post submitted for client/team approval.'),
+          ? 'Post submitted to publishing queue.'
+          : (status === 'scheduled' ? `Post scheduled for ${scheduledAt}.` : 'Post submitted for client/team approval.'),
         post: newPost
       });
     }
